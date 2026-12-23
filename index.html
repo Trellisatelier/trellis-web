@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trellis — A research workspace for AI agents</title>
+    <meta
+      name="description"
+      content="Plan studies, run experiments, check evidence and write papers with Claude, Codex and Gemini in Trellis, an open-source research workspace for Mac."
+    />
+    <meta name="theme-color" content="#fcfbf8" />
+    <link rel="icon" href="assets/trellis.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/schibsted.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+      <symbol id="ext" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" /></symbol>
+      <symbol id="git" viewBox="0 0 24 24">
+        <path
+          stroke="none"
+          fill="currentColor"
+          d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.58.1.8-.25.8-.56v-2.2c-3.26.7-3.95-1.38-3.95-1.38-.53-1.36-1.3-1.72-1.3-1.72-1.06-.72.08-.71.08-.71 1.18.08 1.8 1.21 1.8 1.21 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.26.74-1.55-2.6-.3-5.34-1.3-5.34-5.8 0-1.28.46-2.32 1.2-3.14-.12-.3-.52-1.5.12-3.1 0 0 .99-.32 3.22 1.2a11.2 11.2 0 0 1 5.87 0c2.23-1.52 3.21-1.2 3.21-1.2.64 1.6.24 2.8.12 3.1.75.82 1.2 1.86 1.2 3.14 0 4.5-2.74 5.5-5.35 5.79.42.36.8 1.08.8 2.17v3.22c0 .31.21.67.81.56A11.7 11.7 0 0 0 12 .6Z"
+        />
+      </symbol>
+      <symbol id="idea" viewBox="0 0 24 24">
+        <path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8zM9.5 20h5M11 22h2M12 17v-5m-2-2 2 2 2-2" />
+      </symbol>
+      <symbol id="book" viewBox="0 0 24 24">
+        <path d="M12 6Q8 3 2 4v15q5-1.5 10 1.5 5-3 10-1.5V4q-6-1-10 2Zm0 0v14" />
+      </symbol>
+      <symbol id="flask" viewBox="0 0 24 24">
+        <path
+          d="M8 3h8M10 3v6L3.8 19.2A1.25 1.25 0 0 0 5 21h14a1.25 1.25 0 0 0 1.2-1.8L14 9V3M7 14q2-1.5 5 0t5 0"
+        />
+      </symbol>
+      <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v16q0 2 2 2h16M8 16v-5m5 5V5m5 11V8" /></symbol>
+      <symbol id="paper" viewBox="0 0 24 24">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8m-8 4h6" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    <header id="home">
+      <div class="wrap topbar">
+        <a class="brand" href="#home"
+          ><img src="assets/trellis.svg" width="36" height="36" alt="" />Trellis</a
+        >
+        <nav aria-label="Main" id="navigation">
+          <a href="#tour">Product tour</a><a href="#features">Features</a><a href="#faq">FAQ</a
+          ><a href="https://github.com/Trellisatelier/trellis#readme"
+            >Docs <svg><use href="#ext" /></svg
+          ></a>
+        </nav>
+        <div class="tools">
+          <a class="github" href="https://github.com/Trellisatelier/trellis"
+            ><svg><use href="#git" /></svg>GitHub</a
+          >
+          <button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Toggle menu">
+            <svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="title">
+        <div class="intro">
+          <a class="release" href="https://github.com/Trellisatelier/trellis/blob/main/package.json"
+            ><i></i>Open source <b>·</b> v0.1.0 <svg><use href="#ext" /></svg
+          ></a>
+          <h1 id="title">Your research,<br /><em>woven together.</em></h1>
+          <p>
+            Trellis brings Claude, Codex, and Gemini into one workspace to plan studies, run experiments, and
+            write papers.
+          </p>
+          <div class="actions">
+            <a class="button solid" href="#start"
+              >Get started <svg><use href="#right" /></svg
+            ></a>
+            <a class="button outline" href="#tour"
+              ><svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9.5" />
+                <path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-width="1.3" /></svg
+              >Take a tour</a
+            >
+          </div>
+        </div>
+        <div class="landscape">
+          <canvas aria-hidden="true"></canvas>
+          <div class="trail" role="group" aria-label="Explore the research workflow">
+            <button aria-controls="step-detail" data-step="0">
+              <span
+                ><svg><use href="#idea" /></svg></span
+              >Idea
+            </button>
+            <button aria-controls="step-detail" data-step="1">
+              <span
+                ><svg><use href="#book" /></svg></span
+              >Literature
+            </button>
+            <button aria-controls="step-detail" data-step="2">
+              <span
+                ><svg><use href="#flask" /></svg></span
+              >Experiment
+            </button>
+            <button aria-controls="step-detail" data-step="3">
+              <span
+                ><svg><use href="#chart" /></svg></span
+              >Results
+            </button>
+            <button aria-controls="step-detail" data-step="4">
+              <span
+                ><svg><use href="#paper" /></svg></span
+              >Paper
+            </button>
+          </div>
+          <div class="hint" id="step-detail" hidden role="region" aria-live="polite">
+            <button aria-label="Close explanation">
+              <svg><use href="#close" /></svg></button
+            ><strong></strong>
+            <p></p>
+          </div>
+        </div>
+      </section>
+      <section id="tour" class="wrap block">
+        <p class="eyebrow">Product tour</p>
+        <h2>Inside a Trellis project</h2>
+        <p class="lead">Follow a study of sorting algorithms from the first plan to the next decision.</p>
+        <div class="tour-grid">
+          <div class="chapters" role="group" aria-label="Tour chapters">
+            <button
+              aria-pressed="true"
+              data-image="project"
+              data-alt="An eight-step project with colored threads connecting the inputs, analysis, and paper."
+            >
+              <small>01</small
+              ><span
+                >Map the work<span
+                  >Start with a question and a data file. Each thread shows which inputs a step can use. Edit
+                  the plan before anything runs.</span
+                ></span
+              >
+            </button>
+            <button
+              aria-pressed="false"
+              data-image="experiment"
+              data-alt="Claude and Codex independently calculate the same median times."
+            >
+              <small>02</small
+              ><span
+                >Run two checks<span
+                  >Claude and Codex each write a program to compare sorting times. Trellis runs both and lines
+                  up the numbers side by side.</span
+                ></span
+              >
+            </button>
+            <button
+              aria-pressed="false"
+              data-image="results"
+              data-alt="Results with source, computation and review labels next to a table of measured times."
+            >
+              <small>03</small
+              ><span
+                >Inspect the evidence<span
+                  >Trace a claim back to a measurement, a source, or a model review. Trellis flags claims that
+                  lack support.</span
+                ></span
+              >
+            </button>
+            <button
+              aria-pressed="false"
+              data-image="choice"
+              data-alt="A choice between drafting the paper, testing longer lists, or trying a combined method."
+            >
+              <small>04</small
+              ><span
+                >Choose the next step<span
+                  >Is the evidence strong enough to write the paper? Compare the trade-offs or ask the team to
+                  measure longer lists first.</span
+                ></span
+              >
+            </button>
+            <button
+              aria-pressed="false"
+              data-image="decisions"
+              data-alt="A record of decisions delegated to AI with reasons and a control to take over."
+            >
+              <small>05</small
+              ><span
+                >Review delegated choices<span
+                  >If you let an agent decide, Trellis keeps a record of each choice and the reason the agent
+                  gave. Take back control at any time.</span
+                ></span
+              >
+            </button>
+          </div>
+          <figure>
+            <button class="preview" aria-haspopup="dialog" aria-label="Enlarge project screenshot">
+              <img
+                width="2720"
+                height="1700"
+                src="assets/project.png"
+                loading="lazy"
+                alt="An eight-step project with colored threads connecting the inputs, analysis, and paper."
+              /><span
+                ><svg><use href="#expand" /></svg
+              ></span>
+            </button>
+            <figcaption>Example project with illustrative data</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="features" class="band">
+        <div class="wrap block">
+          <p class="eyebrow">Features</p>
+          <h2>Tools for the whole study</h2>
+          <div class="features">
+            <article>
+              <svg><use href="#book" /></svg>
+              <h3>Literature search</h3>
+              <p>Search OpenAlex, Crossref, and the web. Keep available papers alongside your notes.</p>
+            </article>
+            <article>
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="5" r="3" />
+                <circle cx="5" cy="18" r="3" />
+                <circle cx="19" cy="18" r="3" />
+                <path d="M12 8v4H5v3m7-3h7v3" />
+              </svg>
+              <h3>Agent assignments</h3>
+              <p>
+                Choose who plans, who writes code, and who checks it. Give each step its own model and limits.
+              </p>
+            </article>
+            <article>
+              <svg><use href="#chart" /></svg>
+              <h3>Reproducible analysis</h3>
+              <p>
+                Keep code, data, and figures together. When a step changes, see which results need another
+                run.
+              </p>
+            </article>
+            <article>
+              <svg><use href="#paper" /></svg>
+              <h3>Writing and typesetting</h3>
+              <p>
+                Turn findings into papers, proposals, and slides. Edit the LaTeX source and review the PDF in
+                Trellis.
+              </p>
+            </article>
+            <article>
+              <svg viewBox="0 0 24 24">
+                <path d="M2 7V5q0-1 1-1h6l3 3h9q1 0 1 1v11q0 1-1 1H3q-1 0-1-1ZM2 10h20" />
+              </svg>
+              <h3>Local project folders</h3>
+              <p>
+                Open your files in the tools you already use. Bring a result from one project into another.
+              </p>
+            </article>
+            <article>
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="4" width="16" height="12" rx="2" />
+                <path d="M10 16v4m-5 0h7" />
+                <rect x="15" y="9" width="7" height="13" rx="1.5" fill="var(--tint)" />
+              </svg>
+              <h3>Access across devices</h3>
+              <p>Review a decision on your phone or tablet while Trellis stays open on your Mac.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="start" class="wrap block">
+        <p class="eyebrow">Get started</p>
+        <h2>Build Trellis on your Mac</h2>
+        <p class="lead">Build from source on a Mac with Apple silicon and macOS 14 or later.</p>
+        <div class="setup">
+          <div>
+            <h3>Before you build</h3>
+            <p>
+              Install <a href="https://nodejs.org/">Node.js 24</a> and Git. Sign in to
+              <a href="https://claude.com/claude-code">Claude Code</a> and
+              <a href="https://github.com/openai/codex">Codex</a> on your Mac.
+            </p>
+            <p>
+              Add <a href="https://docs.astral.sh/uv/">uv</a> for data analysis,
+              <a href="https://tectonic-typesetting.github.io/">Tectonic</a> for PDFs, and
+              <a href="https://antigravity.google/docs/getting-started/?tab=cli">Antigravity CLI</a> for
+              Gemini.
+            </p>
+            <a class="more" href="https://github.com/Trellisatelier/trellis#get-started"
+              >Full setup guide <svg><use href="#ext" /></svg
+            ></a>
+          </div>
+          <div class="terminal">
+            <div>
+              Terminal<button id="copy">
+                <svg viewBox="0 0 24 24">
+                  <rect x="8" y="8" width="13" height="13" rx="2" />
+                  <path
+                    d="M15 5v-.5A1.5 1.5 0 0 0 13.5 3h-9A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H5"
+                  /></svg
+                ><span aria-live="polite">Copy</span>
+              </button>
+            </div>
+            <pre><code>git clone https://github.com/Trellisatelier/trellis.git
+cd trellis
+npm install
+npm run app
+open dist/mac-arm64/Trellis.app</code></pre>
+          </div>
+        </div>
+      </section>
+      <section id="faq" class="wrap block">
+        <p class="eyebrow">FAQ</p>
+        <h2>Common questions</h2>
+        <details>
+          <summary>How do I start my first project?</summary>
+          <p>
+            Enter a question and add any relevant files. Ask the coordinator for a plan or start from a paper
+            or proposal template. Review the steps, assign agents, and approve the plan.
+          </p>
+        </details>
+        <details>
+          <summary>Which models can I use?</summary>
+          <p>
+            Claude and Codex can coordinate a project, carry out steps, and review work. Gemini can complete
+            and check steps through Antigravity CLI. You can also connect services such as OpenRouter or
+            Amazon Bedrock with your own key.
+          </p>
+        </details>
+        <details>
+          <summary>What leaves my Mac?</summary>
+          <p>
+            Project files live on your Mac. The agents you assign to a step can receive the files you allow it
+            to use. Literature searches send queries to external services. Scans and speech are processed
+            locally. Read the
+            <a href="https://github.com/Trellisatelier/trellis#privacy">privacy notes</a> before working with
+            sensitive material.
+          </p>
+        </details>
+        <details>
+          <summary>Can I review the work before it continues?</summary>
+          <p>
+            Yes. Keep decisions with you to compare options, request changes, or approve a result. If you
+            delegate decisions to AI, you can reopen the decision history and take over.
+          </p>
+        </details>
+        <details>
+          <summary>Is Trellis free to use?</summary>
+          <p>
+            Trellis is open source under the
+            <a href="https://github.com/Trellisatelier/trellis/blob/main/LICENSE">MIT License</a>. Model
+            providers may charge for usage or require a subscription. The bundled skills have
+            <a href="https://github.com/Trellisatelier/trellis#license">separate licenses</a>, including a
+            noncommercial restriction on scientific figure making.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="#home"><img src="assets/trellis.svg" width="30" height="30" alt="" />Trellis</a
+        ><a href="https://github.com/Trellisatelier/trellis">GitHub</a
+        ><a href="https://github.com/Trellisatelier/trellis/issues">Issues</a
+        ><a href="https://github.com/Trellisatelier/trellis#license">License</a
+        ><a href="#home">Back to top ↑</a>
+      </div>
+    </footer>
+    <dialog aria-label="Product tour">
+      <div class="viewer">
+        <div>
+          <button aria-label="Previous screenshot">
+            <svg><use href="#right" /></svg></button
+          ><strong aria-live="polite"></strong
+          ><button aria-label="Next screenshot">
+            <svg><use href="#right" /></svg></button
+          ><button aria-label="Close screenshot">
+            <svg><use href="#close" /></svg>
+          </button>
+        </div>
+        <div class="zoom" tabindex="0" aria-label="Scrollable screenshot" role="region"><img alt="" /></div>
+      </div>
+    </dialog>
+  </body>
+</html>
