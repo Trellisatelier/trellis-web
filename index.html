@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Trellis — A research workspace for AI agents</title>
+    <title>Trellis — An atelier of AI agents</title>
     <meta
       name="description"
-      content="Plan studies, run experiments, check evidence and write papers with Claude, Codex and Gemini in Trellis, an open-source research workspace for Mac."
+      content="Build custom workflows around the strengths of Claude, Codex, Gemini, and other AI agents. Keep a human in the loop for key decisions."
     />
-    <meta name="theme-color" content="#fcfbf8" />
+    <meta name="theme-color" content="#faf6ee" />
     <link rel="icon" href="assets/trellis.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/schibsted.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
@@ -50,12 +50,20 @@
           ><img src="assets/trellis.svg" width="36" height="36" alt="" />Trellis</a
         >
         <nav aria-label="Main" id="navigation">
-          <a href="#tour">Product tour</a><a href="#features">Features</a><a href="#faq">FAQ</a
-          ><a href="https://github.com/Trellisatelier/trellis#readme"
-            >Docs <svg><use href="#ext" /></svg
-          ></a>
+          <a href="#workflows">Workflows</a><a href="#tour">Product tour</a><a href="#features">Features</a
+          ><a href="#faq">FAQ</a>
         </nav>
         <div class="tools">
+          <button id="theme" title="Switch to Loom" aria-label="Switch to Loom dark theme">
+            <svg viewBox="0 0 24 24" class="moon">
+              <path d="M21 13A9.5 9.5 0 0 1 11 3 9.4 9.4 0 1 0 21 13Z" /></svg
+            ><svg class="sun" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"
+              />
+            </svg>
+          </button>
           <a class="github" href="https://github.com/Trellisatelier/trellis"
             ><svg><use href="#git" /></svg>GitHub</a
           >
@@ -68,67 +76,94 @@
     <main id="main">
       <section class="hero" aria-labelledby="title">
         <div class="intro">
-          <a class="release" href="https://github.com/Trellisatelier/trellis/blob/main/package.json"
-            ><i></i>Open source <b>·</b> v0.1.0 <svg><use href="#ext" /></svg
-          ></a>
-          <h1 id="title">Your research,<br /><em>woven together.</em></h1>
-          <p>
-            Trellis brings Claude, Codex, and Gemini into one workspace to plan studies, run experiments, and
-            write papers.
-          </p>
-          <div class="actions">
-            <a class="button solid" href="#start"
-              >Get started <svg><use href="#right" /></svg
+          <canvas class="field" aria-hidden="true"></canvas>
+          <div class="intro-copy">
+            <a class="release" href="https://github.com/Trellisatelier/trellis/blob/main/package.json"
+              ><i></i>Open source <b>·</b> v0.1.0 <svg><use href="#ext" /></svg
             ></a>
-            <a class="button outline" href="#tour"
-              ><svg viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="9.5" />
-                <path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-width="1.3" /></svg
-              >Take a tour</a
-            >
+            <h1 id="title">
+              An
+              <em
+                >atelier<svg
+                  class="flourish"
+                  viewBox="0 0 240 17"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path pathLength="1" d="M2 13 C57 3 114 16 169 8 Q202 2 238 4" />
+                  <path pathLength="1" d="M2 9 Q72 -2 121 9 T238 8" />
+                  <path pathLength="1" d="M2 5 C66 1 104 14 153 11 S207 5 238 12" /></svg
+              ></em>
+              of AI agents
+            </h1>
+            <p>
+              <strong>Build a custom workflow around each agent’s strengths.</strong>
+              <span
+                >You choose who drafts, who checks the facts, and when the work pauses for your
+                approval.</span
+              >
+            </p>
+            <div class="actions">
+              <a class="button solid" href="#start"
+                >Get started <svg><use href="#right" /></svg
+              ></a>
+              <a class="button outline" href="#tour"
+                ><svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9.5" />
+                  <path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-width="1.3" /></svg
+                >Take a tour</a
+              >
+            </div>
           </div>
         </div>
-        <div class="landscape">
-          <canvas aria-hidden="true"></canvas>
-          <div class="trail" role="group" aria-label="Explore the research workflow">
-            <button aria-controls="step-detail" data-step="0">
-              <span
-                ><svg><use href="#idea" /></svg></span
-              >Idea
+        <section id="workflows" aria-label="Interactive workflow examples">
+          <div class="examples" role="group" aria-label="Choose a workflow example">
+            <button aria-pressed="true" data-example="launch">
+              <svg viewBox="0 0 24 24"><path d="M3 10v4l5 1 12 5V4L8 9zM8 9v6m-4 0 2 6h4l-2-6" /></svg>Product
+              launch
             </button>
-            <button aria-controls="step-detail" data-step="1">
-              <span
-                ><svg><use href="#book" /></svg></span
-              >Literature
+            <button aria-pressed="false" data-example="meeting">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 4h14q2 0 2 2v10q0 2-2 2h-9l-6 4v-4q-2 0-2-2V6q0-2 3-2ZM7 9h10M7 13h6" /></svg
+              >Team meeting
             </button>
-            <button aria-controls="step-detail" data-step="2">
-              <span
-                ><svg><use href="#flask" /></svg></span
-              >Experiment
+            <button aria-pressed="false" data-example="data">
+              <svg><use href="#chart" /></svg>Data analysis
             </button>
-            <button aria-controls="step-detail" data-step="3">
-              <span
-                ><svg><use href="#chart" /></svg></span
-              >Results
+            <button aria-pressed="false" data-example="research">
+              <svg><use href="#flask" /></svg>Research
             </button>
-            <button aria-controls="step-detail" data-step="4">
-              <span
-                ><svg><use href="#paper" /></svg></span
-              >Paper
+            <button id="saved" data-example="custom" aria-pressed="false" hidden>My workflow</button
+            ><button id="customize" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24"><path d="m4 16 13-13a2.85 2.85 0 0 1 4 4L8 20l-5 1zM14 6l4 4" /></svg
+              >Customize
             </button>
           </div>
-          <div class="hint" id="step-detail" hidden role="region" aria-live="polite">
-            <button aria-label="Close explanation">
-              <svg><use href="#close" /></svg></button
-            ><strong></strong>
-            <p></p>
+          <div id="weave" aria-label="Workflow steps" role="group">
+            <svg class="strands" aria-hidden="true" preserveAspectRatio="none"></svg>
+            <div class="steps"></div>
           </div>
-        </div>
+          <div class="coordinator">
+            <svg class="knot" viewBox="0 0 36 36" aria-hidden="true"></svg>
+            <div class="note" aria-live="polite">
+              <small>Interactive demo</small>
+              <p id="progress">Select a step to see how it works.</p>
+            </div>
+            <button class="button solid" id="review">Review</button>
+            <button id="motion" aria-label="Pause animation" title="Pause animation" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3" /></svg>
+            </button>
+          </div>
+          <noscript
+            >Enable JavaScript to try the interactive workflow. You can still read the setup guide
+            below.</noscript
+          >
+        </section>
       </section>
       <section id="tour" class="wrap block">
         <p class="eyebrow">Product tour</p>
-        <h2>Inside a Trellis project</h2>
-        <p class="lead">Follow a study of sorting algorithms from the first plan to the next decision.</p>
+        <h2>See how the steps connect</h2>
+        <p class="lead">Explore the desktop app through one example project comparing sorting algorithms.</p>
         <div class="tour-grid">
           <div class="chapters" role="group" aria-label="Tour chapters">
             <button
@@ -139,8 +174,8 @@
               <small>01</small
               ><span
                 >Map the work<span
-                  >Start with a question and a data file. Each thread shows which inputs a step can use. Edit
-                  the plan before anything runs.</span
+                  >Start with a goal and a data file. Each thread shows which inputs a step can use. Edit the
+                  plan before anything runs.</span
                 ></span
               >
             </button>
@@ -216,12 +251,15 @@
       <section id="features" class="band">
         <div class="wrap block">
           <p class="eyebrow">Features</p>
-          <h2>Tools for the whole study</h2>
+          <h2>Make the workflow yours</h2>
           <div class="features">
             <article>
               <svg><use href="#book" /></svg>
-              <h3>Literature search</h3>
-              <p>Search OpenAlex, Crossref, and the web. Keep available papers alongside your notes.</p>
+              <h3>Start with your goal</h3>
+              <p>
+                Describe what you want to make and add your files. The coordinator proposes a plan you can
+                edit, one step at a time.
+              </p>
             </article>
             <article>
               <svg viewBox="0 0 24 24">
@@ -230,32 +268,33 @@
                 <circle cx="19" cy="18" r="3" />
                 <path d="M12 8v4H5v3m7-3h7v3" />
               </svg>
-              <h3>Agent assignments</h3>
+              <h3>Choose your team</h3>
               <p>
-                Choose who plans, who writes code, and who checks it. Give each step its own model and limits.
+                Give each step its own agent, inputs, and limits. Ask another model to check the work before
+                it moves on.
               </p>
             </article>
             <article>
               <svg><use href="#chart" /></svg>
-              <h3>Reproducible analysis</h3>
+              <h3>Trace each result</h3>
               <p>
-                Keep code, data, and figures together. When a step changes, see which results need another
-                run.
+                Follow the threads to see which files and results a step used. Change an input and Trellis
+                flags the work that needs another pass.
               </p>
             </article>
             <article>
               <svg><use href="#paper" /></svg>
-              <h3>Writing and typesetting</h3>
+              <h3>Bring your own skills</h3>
               <p>
-                Turn findings into papers, proposals, and slides. Edit the LaTeX source and review the PDF in
-                Trellis.
+                Give agents your writing guidelines or review checklist. Add skills from a local folder or
+                GitHub and choose where to use them.
               </p>
             </article>
             <article>
               <svg viewBox="0 0 24 24">
                 <path d="M2 7V5q0-1 1-1h6l3 3h9q1 0 1 1v11q0 1-1 1H3q-1 0-1-1ZM2 10h20" />
               </svg>
-              <h3>Local project folders</h3>
+              <h3>Keep your files</h3>
               <p>
                 Open your files in the tools you already use. Bring a result from one project into another.
               </p>
@@ -266,10 +305,40 @@
                 <path d="M10 16v4m-5 0h7" />
                 <rect x="15" y="9" width="7" height="13" rx="1.5" fill="var(--tint)" />
               </svg>
-              <h3>Access across devices</h3>
-              <p>Review a decision on your phone or tablet while Trellis stays open on your Mac.</p>
+              <h3>Keep a human in the loop</h3>
+              <p>
+                Review the evidence, request changes, or approve the next step. With Trellis open on your Mac,
+                you can also review decisions from your phone or tablet.
+              </p>
             </article>
           </div>
+          <aside class="limits" aria-labelledby="limits-title">
+            <div>
+              <h3 id="limits-title">What AI agents can miss</h3>
+              <p>
+                An agent can misunderstand a request or fill in a missing detail with a guess. A second agent
+                can miss the same mistake. If later steps use that result, the error can spread.
+              </p>
+              <p>
+                Use the threads to trace important claims back to the original files. Keep an approval step
+                before you act on the result.
+              </p>
+            </div>
+            <div class="draft">
+              <p class="eyebrow">Product launch · Sample draft</p>
+              <p>
+                “Share a folder once. Your team can open the files inside,
+                <mark>including the ones you add later</mark>.”
+              </p>
+              <details>
+                <summary>What needs checking?</summary>
+                <p>
+                  The brief confirms folder sharing. It says nothing about files added later. Check that
+                  behavior with the product team or remove the highlighted promise before sending.
+                </p>
+              </details>
+            </div>
+          </aside>
         </div>
       </section>
       <section id="start" class="wrap block">
@@ -319,16 +388,42 @@ open dist/mac-arm64/Trellis.app</code></pre>
         <details>
           <summary>How do I start my first project?</summary>
           <p>
-            Enter a question and add any relevant files. Ask the coordinator for a plan or start from a paper
-            or proposal template. Review the steps, assign agents, and approve the plan.
+            Describe a goal, such as “Turn these customer interviews into a prioritized list of fixes.” Add
+            your files, review the proposed steps, and choose the agents. You can add, remove, or reconnect
+            steps before you approve.
           </p>
         </details>
         <details>
-          <summary>Which models can I use?</summary>
+          <summary>Can I create a workflow from scratch?</summary>
+          <p>
+            Yes. Describe your own process or let the coordinator suggest one. A workflow can combine tasks
+            like comparing documents, analyzing data, drafting a plan, and waiting for your decision. Trellis
+            also includes starting plans for papers and grant proposals.
+          </p>
+        </details>
+        <details>
+          <summary>Does the demo run real agents?</summary>
+          <p>
+            The demo uses sample tasks and responses in your browser. You can rename steps, change
+            assignments, and try an approval without an account. Use My workflow to return to your custom
+            example until you reload the page. To work with your files and models,
+            <a href="#start">install Trellis</a>.
+          </p>
+        </details>
+        <details>
+          <summary>Which agents can coordinate a workflow?</summary>
           <p>
             Claude and Codex can coordinate a project, carry out steps, and review work. Gemini can complete
-            and check steps through Antigravity CLI. You can also connect services such as OpenRouter or
-            Amazon Bedrock with your own key.
+            and check steps through Antigravity CLI, but it can’t coordinate a project in Trellis. You can
+            also connect services such as OpenRouter or Amazon Bedrock with your own key.
+          </p>
+        </details>
+        <details>
+          <summary>Does a second agent check every step?</summary>
+          <p>
+            No. Trellis requires models from two different companies so one can check the other’s work. By
+            default, a second agent checks steps that write code. You can add a check to other steps or review
+            the result yourself.
           </p>
         </details>
         <details>
@@ -364,12 +459,58 @@ open dist/mac-arm64/Trellis.app</code></pre>
       <div class="wrap">
         <a class="brand" href="#home"><img src="assets/trellis.svg" width="30" height="30" alt="" />Trellis</a
         ><a href="https://github.com/Trellisatelier/trellis">GitHub</a
+        ><a href="https://github.com/Trellisatelier/trellis#readme">Docs</a
         ><a href="https://github.com/Trellisatelier/trellis/issues">Issues</a
         ><a href="https://github.com/Trellisatelier/trellis#license">License</a
         ><a href="#home">Back to top ↑</a>
       </div>
     </footer>
-    <dialog aria-label="Product tour">
+    <dialog class="sheet" id="inspect" aria-labelledby="step-title">
+      <button class="dismiss" aria-label="Close step">
+        <svg><use href="#close" /></svg>
+      </button>
+      <small id="owner"></small>
+      <h2 id="step-title"></h2>
+      <div id="dependencies"></div>
+      <p id="summary"></p>
+      <div id="sample"></div>
+      <div class="sheet-actions">
+        <button class="button outline" id="edit-step">Customize</button
+        ><button class="button solid" id="continue">Next step</button>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="editor" aria-labelledby="edit-title">
+      <button class="dismiss" aria-label="Close editor">
+        <svg><use href="#close" /></svg>
+      </button>
+      <h2 id="edit-title">Customize a workflow</h2>
+      <p>
+        Change the inputs, steps, and agents in this browser demo. You’ll review the work before the last
+        step.
+      </p>
+      <form id="edit-form">
+        <fieldset>
+          <legend>Your inputs</legend>
+          <div id="inputs"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Steps and agents</legend>
+          <div id="assignments"></div>
+          <button type="button" id="add-step">+ Add a step</button>
+        </fieldset>
+        <fieldset>
+          <legend>After your approval</legend>
+          <div id="delivery"></div>
+        </fieldset>
+        <div class="sheet-actions">
+          <button type="button" class="button outline" id="cancel">Cancel</button
+          ><button type="submit" class="button solid">
+            Preview workflow <svg><use href="#right" /></svg>
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="gallery" aria-label="Product tour">
       <div class="viewer">
         <div>
           <button aria-label="Previous screenshot">

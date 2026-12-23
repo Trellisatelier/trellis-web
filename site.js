@@ -10,225 +10,1007 @@ function setMenu(open) {
 menu.addEventListener('click', () => setMenu(!nav.classList.contains('visible')));
 document.addEventListener('click', (e) => {
   if (!menu.contains(e.target)) setMenu(false);
-  if (!e.target.closest('[data-step], .hint')) closeHint();
 });
-
-const nodes = $$('.trail button');
-const tips = [
-  'Describe a research question and add files. Review the plan Trellis proposes or start with a template.',
-  'Search OpenAlex, Crossref, and the web for related work. Keep copies of papers when available.',
-  'Run analysis code on your Mac. Ask a second agent to solve the same problem independently.',
-  'Inspect the measurements behind a claim and see which statements still need support.',
-  'Draft a paper in LaTeX, review the PDF, and ask another model to check the draft.',
-];
-const hint = $('.hint');
-function closeHint() {
-  hint.hidden = true;
-  nodes.forEach((n) => n.setAttribute('aria-expanded', 'false'));
-}
-closeHint();
-nodes.forEach((node, i) =>
-  node.addEventListener('click', () => {
-    const wasOpen = node.getAttribute('aria-expanded') === 'true';
-    closeHint();
-    if (wasOpen) return;
-    node.setAttribute('aria-expanded', 'true');
-    $('.hint strong').textContent = node.textContent;
-    $('.hint p').textContent = tips[i];
-    hint.hidden = false;
-    hint.style.left =
-      Math.max(
-        12,
-        Math.min(
-          node.offsetLeft - hint.offsetWidth / 2,
-          hint.parentElement.clientWidth - hint.offsetWidth - 12,
-        ),
-      ) + 'px';
-    hint.style.top = node.offsetTop - hint.offsetHeight - 42 + 'px';
-  }),
-);
-function dismiss() {
-  $('.trail [aria-expanded=true]')?.focus({ preventScroll: true });
-  closeHint();
-}
-$('.hint button').addEventListener('click', dismiss);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    dismiss();
-    if (nav.classList.contains('visible')) menu.focus();
+  if (e.key === 'Escape' && nav.classList.contains('visible')) {
+    menu.focus();
     setMenu(false);
   }
 });
-
-// Landscape coordinates share one frame with the five HTML controls.
-// Each ridge is a family of cubic curves, interpolated from summit to valley.
-const canvas = $('canvas');
-function draw() {
-  const w = canvas.clientWidth,
-    h = canvas.clientHeight;
-  const scale = Math.min(2, window.devicePixelRatio || 1);
-  const compact = w <= 760;
-  canvas.width = Math.round(w * scale);
-  canvas.height = Math.round(h * scale);
-  const ctx = canvas.getContext('2d');
-  ctx.scale(scale, scale);
-  const points = (
-    compact
-      ? [
-          [0.1, 0.44],
-          [0.29, 0.65],
-          [0.5, 0.53],
-          [0.71, 0.67],
-          [0.9, 0.4],
-        ]
-      : [
-          [0.115, 0.43],
-          [0.302, 0.635],
-          [0.5, 0.73],
-          [0.698, 0.56],
-          [0.885, 0.38],
-        ]
-  ).map(([x, y]) => [x * w, y * h]);
-  nodes.forEach((n, i) => {
-    n.style.left = points[i][0] + 'px';
-    n.style.top = points[i][1] + 'px';
-  });
-  // A faint field of registration marks, kept clear of the central text.
-  for (let x = (w / 2) % 24; x < w; x += 24) {
-    for (let y = 10; y < h; y += 24) {
-      const a = Math.min(1, Math.max(0, Math.abs(x / w - 0.5) * 3 + y / h - 1));
-      ctx.fillStyle = 'rgba(98,77,188,' + 0.3 * a * Math.min(1, y / 80) + ')';
-      ctx.fillRect(x, y, 1.3, 1.3);
-    }
+// Layout adapted from the Trellis desktop app, src/ui/layout.ts (MIT).
+const WIDTH = 1400,
+  ROW = 125,
+  PORT = 17,
+  BEND = 190;
+function spots(steps, grid) {
+  const col = {},
+    groups = [];
+  for (const s of steps) {
+    const c = grid ? grid.col(s.id) : Math.max(-1, ...s.needs.map((n) => col[n])) + 1;
+    col[s.id] = c;
+    (groups[c] ??= []).push(s.id);
   }
-  for (const [x, y] of [
-    [0.063, 0.19],
-    [0.222, 0.29],
-    [0.81, 0.2],
-    [0.95, 0.08],
-    [0.389, 0.61],
-    [0.59, 0.54],
-  ]) {
-    ctx.strokeStyle = '#a095de';
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(x * w - 4, y * h);
-    ctx.lineTo(x * w + 4, y * h);
-    ctx.moveTo(x * w, y * h - 4);
-    ctx.lineTo(x * w, y * h + 4);
-    ctx.stroke();
-  }
-  function ridge(top, bottom, count, intensity) {
-    function contour(t) {
-      const v = top.map((n, i) => (n * (1 - t) + bottom[i] * t) * (i % 2 ? h : w));
-      ctx.beginPath();
-      ctx.moveTo(v[0], v[1]);
-      for (let i = 2; i < v.length; i += 6) ctx.bezierCurveTo(...v.slice(i, i + 6));
-    }
-    contour(0);
-    ctx.lineTo(w, h);
-    ctx.lineTo(0, h);
-    ctx.closePath();
-    const base = ctx.createLinearGradient(0, 0, 0, h);
-    base.addColorStop(0, '#d1c8ff');
-    base.addColorStop(0.7, '#f2efff');
-    base.addColorStop(1, '#fdfcf9');
-    ctx.fillStyle = base;
-    ctx.globalAlpha = intensity * 0.74;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.lineWidth = compact ? 0.65 : 0.85;
-    for (let i = 0; i < count; i++) {
-      const t = i / count;
-      contour(t);
-      ctx.strokeStyle = 'rgba(107,79,221,' + intensity * (0.72 - 0.55 * t) + ')';
-      ctx.stroke();
-    }
-  }
-  const n = compact ? 28 : 54;
-  ridge(
-    [
-      -0.04, 0.17, 0.08, -0.03, 0.17, 0.61, 0.32, 0.61, 0.47, 0.61, 0.51, 0.76, 0.64, 0.57, 0.82, 0.31, 0.86,
-      0.02, 1.04, 0.23,
-    ],
-    [
-      -0.04, 0.88, 0.11, 0.7, 0.12, 0.53, 0.32, 0.89, 0.49, 1.2, 0.61, 0.58, 0.76, 0.7, 0.91, 0.82, 0.98,
-      0.85, 1.04, 0.93,
-    ],
-    n,
-    0.34,
+  const rows = Math.max(1, ...groups.filter(Boolean).map((g) => g.length - 1)),
+    out = {};
+  groups.forEach((g, c) =>
+    g.forEach((id, i) => {
+      out[id] = {
+        col: c,
+        lane: g.length === 1 ? rows / 2 : (i * rows) / (g.length - 1),
+      };
+    }),
   );
-  ridge(
-    [
-      -0.04, 0.46, 0.14, 0.54, 0.1, 0.18, 0.26, 0.516, 0.43, 0.9, 0.51, 0.42, 0.71, 0.67, 0.89, 0.9, 0.91,
-      0.28, 1.04, 0.31,
-    ],
-    [
-      -0.04, 1.09, 0.08, 0.64, 0.22, 1.1, 0.37, 0.89, 0.58, 0.55, 0.6, 1.17, 0.75, 0.96, 0.84, 0.85, 0.96,
-      0.91, 1.04, 0.93,
-    ],
-    n,
-    0.63,
-  );
-  ridge(
-    [
-      -0.04, 0.24, 0.09, 0.26, 0.12, 0.76, 0.295, 0.69, 0.4, 0.65, 0.47, 0.98, 0.67, 0.69, 0.79, 0.52, 0.83,
-      0.15, 1.04, 0.5,
-    ],
-    [
-      -0.04, 0.96, 0.08, 1.19, 0.24, 0.69, 0.36, 0.88, 0.5, 1.1, 0.62, 1.05, 0.75, 0.91, 0.87, 0.78, 0.91,
-      0.94, 1.04, 0.68,
-    ],
-    n,
-    0.86,
-  );
-  ridge(
-    [
-      -0.04, 0.61, 0.09, 0.4, 0.21, 0.83, 0.36, 0.77, 0.53, 0.7, 0.65, 0.53, 0.79, 0.72, 0.89, 0.85, 0.98,
-      0.59, 1.04, 0.54,
-    ],
-    [
-      -0.04, 1.24, 0.05, 1, 0.3, 0.86, 0.39, 1.12, 0.59, 1.41, 0.67, 0.91, 0.8, 0.98, 0.95, 1.07, 0.98, 1.04,
-      1.04, 0.95,
-    ],
-    n,
-    0.66,
-  );
-  const fade = ctx.createLinearGradient(0, h * 0.58, 0, h);
-  fade.addColorStop(0, '#fdfcf900');
-  fade.addColorStop(0.55, '#fdfcf95c');
-  fade.addColorStop(1, '#fdfcf9');
-  ctx.fillStyle = fade;
-  ctx.fillRect(0, 0, w, h);
-
-  const line = [[-0.05 * w, h * 0.55], ...points, [1.05 * w, h * 0.46]];
-  ctx.beginPath();
-  ctx.moveTo(...line[0]);
-  for (let i = 1; i < line.length; i++) {
-    const [x, y] = line[i - 1],
-      [x2, y2] = line[i];
-    const dx = (x2 - x) * 0.42;
-    const slope = (j) => (line[j + 1]?.[1] - line[j - 1]?.[1]) * 0.18 || 0;
-    ctx.bezierCurveTo(x + dx, y + slope(i - 1), x2 - dx, y2 - slope(i), x2, y2);
-  }
-  ctx.strokeStyle = '#ffffffbc';
-  ctx.lineWidth = 5;
-  ctx.stroke();
-  ctx.strokeStyle = '#8165ef';
-  ctx.lineWidth = compact ? 1.6 : 2.1;
-  ctx.stroke();
+  return out;
 }
-new ResizeObserver(() => {
-  closeHint();
-  draw();
-}).observe(canvas);
+function weave(steps, below = false, grid) {
+  const at = spots(steps, grid),
+    all = Object.values(at),
+    cols = grid?.cols ?? Math.max(...all.map((p) => p.col)),
+    rows = Math.max(1, ...all.map((p) => p.lane));
+  const gapX = cols ? Math.min(1220 / cols, 560) : 0,
+    X = (c) => WIDTH / 2 + (c - cols / 2) * gapX;
+  const gap = (c) => [Math.max(X(c - 1) + 50, X(c) - 52 - BEND), X(c) - 52];
+  const strands = [],
+    nodes = [],
+    passing = [];
+  const tall = steps.map((s) => ({
+    ...at[s.id],
+    half: (Math.max(0, s.needs.length - 1) * PORT) / ROW / 2,
+  }));
+  const free = (c, lane, from) => {
+    const ok = (l, far) =>
+      !tall.some((p) => p.col === c && Math.abs(p.lane - l) < far + p.half) &&
+      !passing.some((p) => p.col === c && p.from !== from && Math.abs(p.lane - l) < 0.2);
+    if (ok(lane, 0.4)) return lane;
+    const tries = Array.from(
+      {
+        length: 8 * rows + 8,
+      },
+      (_, i) => lane + (Math.floor(i / 2) + 1) * 0.25 * ((i % 2 === 0) === below ? 1 : -1),
+    );
+    return tries.find((l) => l >= 0 && l <= rows && ok(l, 0.45)) ?? tries.find((l) => ok(l, 0.45));
+  };
+  const routes = steps.map((s) => {
+    const me = at[s.id];
+    return {
+      s,
+      me,
+      ways: s.needs
+        .map((from) => {
+          const a = at[from],
+            turns = [];
+          let lane = a.lane;
+          for (let c = a.col + 1; c < me.col; c++) {
+            const l = free(c, lane, from);
+            if (l !== lane) turns.push([c, (lane = l)]);
+            passing.push({
+              col: c,
+              lane,
+              from,
+            });
+          }
+          return {
+            from,
+            a,
+            lane,
+            turns,
+          };
+        })
+        .sort((m, n) => m.lane - n.lane || m.a.col - n.a.col),
+    };
+  });
+  const low = Math.min(0, ...passing.map((p) => p.lane)),
+    high = Math.max(rows, ...passing.map((p) => p.lane)),
+    height = (high - low) * ROW,
+    Y = (l) => (l - low) * ROW;
+  for (const { s, me, ways } of routes) {
+    ways.forEach((w, i) => {
+      const port = (i - (ways.length - 1) / 2) * PORT,
+        bends = [...w.turns.map(([c, l]) => [c, Y(l)]), [me.col, Y(me.lane) + port]],
+        x0 = X(w.a.col),
+        y0 = Y(w.a.lane);
+      const thread = (o) => {
+        let y = y0,
+          t = o,
+          d = `M${x0.toFixed(0)} ${(y + t).toFixed(1)}`;
+        for (const [c, to] of bends) {
+          const [p, q] = gap(c),
+            m = ((p + q) / 2).toFixed(0),
+            n = to === y ? t : -t;
+          d += `H${p.toFixed(0)}C${m} ${(y + t).toFixed(1)} ${m} ${(to + n).toFixed(1)} ${q.toFixed(0)} ${(to + n).toFixed(1)}`;
+          y = to;
+          t = n;
+        }
+        return `${d}H${X(me.col).toFixed(0)}`;
+      };
+      strands.push({
+        from: w.from,
+        to: s.id,
+        threads: [-2, -1, 0, 1, 2].map((j) => thread(j * 3.1)),
+        casing: thread(0),
+        length: Math.round((X(me.col) - x0 + Math.abs(Y(me.lane) - y0) + w.turns.length * ROW) * 1.9),
+      });
+    });
+    nodes.push({
+      id: s.id,
+      left: (X(me.col) / WIDTH) * 100,
+      top: (Y(me.lane) / height) * 100,
+      stretch: ((Math.max(0, ways.length - 1) * PORT) / height) * 100,
+      delay: me.col * 0.16,
+    });
+  }
+  return {
+    width: WIDTH,
+    height,
+    gap: ((gapX || WIDTH) / WIDTH) * 100,
+    strands,
+    nodes,
+  };
+}
+const root = document.documentElement;
+const toggleTheme = $('#theme');
+toggleTheme.addEventListener('click', () => {
+  const dark = root.toggleAttribute('data-loom');
+  toggleTheme.title = dark ? 'Switch to Linen' : 'Switch to Loom';
+  toggleTheme.setAttribute('aria-label', toggleTheme.title + (dark ? ' light theme' : ' dark theme'));
+});
+const motion = $('#motion');
+motion.addEventListener('click', () => {
+  const paused = root.toggleAttribute('data-paused');
+  motion.title = paused ? 'Resume animation' : 'Pause animation';
+  motion.setAttribute('aria-label', motion.title);
+  motion.setAttribute('aria-pressed', String(paused));
+  motion.querySelector('path').setAttribute('d', paused ? 'M7 5l11 7-11 7z' : 'M8 5v14m8-14v14');
+});
+function svgElement(tag, attrs) {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) element.setAttribute(k, v);
+  return element;
+}
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text != null) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+// The coordinator knot uses the same loop order and moving highlights as Logo.tsx.
+const loopPaths = [
+  'M3 12 12 3',
+  'M3 24 24 3',
+  'M12 33 33 12',
+  'M24 33 33 24',
+  'M3 12 24 33',
+  'M12 3 33 24',
+  'M3 24 12 33',
+  'M24 3 33 12',
+];
+const knot = $('.knot');
+for (const [i, d] of loopPaths.entries()) {
+  knot.append(svgElement('path', { d, stroke: i < 4 ? 'var(--k1)' : 'var(--k2)', 'stroke-width': 4.4 }));
+}
+for (const [i, d] of loopPaths.entries()) {
+  const path = svgElement('path', {
+    d,
+    class: 'shine',
+    stroke: ['#fff', '#ffb796', '#7fe6d2', '#ffdb7d'][(i + (i >> 2)) % 4],
+    'stroke-width': 2.2,
+  });
+  path.style.animationDelay = -i * 0.7 + 's';
+  knot.append(path);
+}
+// Reuse the logo geometry above. Each strand travels 100 units in one closed loop.
+// Draw the four rising diagonals last to preserve the over-under crossings.
+for (const image of $$('.brand img')) {
+  const mark = svgElement('svg', { class: 'brand-mark', viewBox: '0 0 36 36', 'aria-hidden': 'true' });
+  const loops = [
+    [
+      [4, 0],
+      [3, 35],
+      [5, 50],
+      [0, 85],
+    ],
+    [
+      [6, 0],
+      [2, 15],
+      [7, 50],
+      [1, 65],
+    ],
+  ];
+  const layers = [svgElement('g', {}), svgElement('g', {})];
+  loops.forEach((segments, loop) => {
+    segments.forEach(([i, start], j) => {
+      const points = loopPaths[i].slice(1).split(' ');
+      const d = 'M' + (j < 2 ? points : points.slice(2).concat(points.slice(0, 2))).join(' ');
+      const front = i < 4;
+      const attr = { d, pathLength: (segments[j + 1]?.[1] ?? 100) - start };
+      const ink = svgElement('path', {
+        ...attr,
+        class: 'thread-ink',
+        stroke: front ? '#8c77fc' : '#5441d9',
+        'stroke-width': 4.55,
+      });
+      const light = svgElement('path', {
+        ...attr,
+        class: 'thread-light',
+        stroke: loop ? '#aaffea' : '#ffdfb6',
+        'stroke-width': 2.2,
+      });
+      for (const path of [ink, light]) {
+        path.style.setProperty('--start', start + 'px');
+        path.style.setProperty('--lag', loop * 0.22 + 's');
+      }
+      layers[Number(front)].append(ink, light);
+    });
+  });
+  mark.append(...layers);
+  image.replaceWith(mark);
+}
+$('header .brand').classList.add('woven');
+// The Trellis lattice and strand timing are adapted from the app’s Opening.tsx (MIT).
+const intro = $('.intro');
+const field = $('.field');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const mobile = matchMedia('(max-width: 760px)');
+function motionEnabled() {
+  return !root.hasAttribute('data-paused') && !reduced.matches;
+}
+function createField() {
+  const ctx = window.CanvasRenderingContext2D && field.getContext('2d');
+  if (!ctx) return () => {};
+  const { sin, min, max } = Math;
+  let w = 0,
+    h = 0,
+    unit = 0,
+    knots = [],
+    strokes = [],
+    palette = [];
+  let clock = 0,
+    previous = 0,
+    frame = 0,
+    visible = true,
+    impulse = 0,
+    offset = 0;
+  let px = 0,
+    py = 0,
+    inside = false,
+    strength = 0;
+  function smooth(a, b, x) {
+    const n = min(1, max(0, (x - a) / (b - a)));
+    return n * n * (3 - 2 * n);
+  }
+  function colors() {
+    const style = getComputedStyle(field);
+    palette = ['purple', 'violet', 'teal', 'gold', 'orange'].map((name) =>
+      style.getPropertyValue('--' + name).trim(),
+    );
+    paintField();
+  }
+  function fit() {
+    w = field.clientWidth;
+    h = field.clientHeight;
+    if (!w || !h) return;
+    const scale = min(2, window.devicePixelRatio || 1, Math.sqrt(4000000 / (w * h)));
+    field.width = Math.round(w * scale);
+    field.height = Math.round(h * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.lineCap = 'round';
+    const compact = mobile.matches;
+    const columns = compact ? max(6, Math.round(w / 48)) : max(8, Math.round(w / 153));
+    const pitch = w / columns;
+    unit = pitch / 30;
+    strokes = [];
+    knots = [];
+    // The opening screen's two sets of diagonal threads. Every other crossing
+    // has a gap in the lower thread. A unit here is one unit in the logo.
+    const cx = pitch * 0.5,
+      cy = compact ? 44 + pitch * 0.5 : h * 0.48;
+    const padding = 90;
+    const nmax = Math.ceil((w + h + padding * 3) / pitch) + 2;
+    const cut = 2.2 / Math.SQRT2;
+    for (const slope of [-1, 1]) {
+      for (let n = -nmax; n <= nmax; n++) {
+        for (let i = 0; i < 2; i++) {
+          const c = 30 * n + (i ? -9 : -21);
+          const gapAt = slope < 0 ? (c + (i ? 21 : 9)) / 2 : ((i ? -9 : -21) - c) / 2;
+          let at = gapAt + 15 * Math.floor(((-padding - cx) / unit - gapAt) / 15);
+          for (; cx + at * unit < w + padding; at += 15) {
+            const x = cx + at * unit,
+              y = cy + (c + slope * at) * unit;
+            if (y < -padding - pitch || y > h + padding + pitch) continue;
+            const x1 = x + cut * unit,
+              x2 = x + (15 - cut) * unit;
+            const y1 = y + slope * cut * unit,
+              y2 = y + slope * (15 - cut) * unit;
+            const mid = (x1 + x2) * 0.5;
+            const ink = mid < w / 2 ? (i ? 1 : 0) : i ? 2 : 1;
+            strokes.push({ x1, y1, x2, y2, slope, ink, phase: n * 0.51 + i * 1.9 });
+          }
+        }
+      }
+    }
+    // Locate the eight segments of the mark on the same lattice. As in Opening.tsx,
+    // a highlight enters along a strand before drawing tight around its final length.
+    for (let index = 0; index < 4; index++) {
+      const col = compact ? [0.5, 0, 1.5, 0][index] : [1, 0.5, 1.5, 0][index];
+      const row = compact ? [-0.5, 3, -0.5, 6][index] : [0, 0.5, -0.5, 0][index];
+      const x = w - (col + 0.5) * pitch;
+      const y = cy + (compact ? row : -row) * pitch;
+      const parts = loopPaths.map((d, i) => {
+        const [a, b, end] = d.slice(1).split(' ').map(Number);
+        const slope = i < 4 ? -1 : 1;
+        return {
+          a: x + (a - 19.3) * unit,
+          b: x + (end - 16.7) * unit,
+          c: y + (b - 18) * unit - slope * (x + (a - 18) * unit),
+          slope,
+          back: i % 4 > 1,
+          delay: [4, 0, 2, 6, 1, 3, 7, 5][i] * 0.095,
+        };
+      });
+      knots.push({
+        x,
+        y,
+        parts,
+        time: index * 3.8,
+        ink: [1, 2, 0, 2][index],
+      });
+    }
+    paintField();
+  }
+  function paintField() {
+    if (!w || !h || !palette.length) return;
+    ctx.clearRect(0, 0, w, h);
+    const quiet = !motionEnabled() && reduced.matches;
+    const t = (quiet ? 0 : clock) * (mobile.matches ? 0.68 : 1);
+    const compact = mobile.matches;
+    const shift = offset * 0.105;
+    const flutter = sin(t * 0.48);
+    const active = [],
+      finished = [];
+    function exposure(x, y) {
+      const edge = x / w;
+      const textEdge = 0.714 - 0.165 * smooth(0.43, 0.69, y / h);
+      const outer = compact ? smooth(0.66, 0.99, edge) : smooth(textEdge - 0.072, textEdge + 0.145, edge);
+      const zone = compact ? smooth(0.15, 0.29, y / h) * (1 - smooth(0.58, 0.78, y / h)) : 0;
+      const center = compact ? 0.035 : 0.015;
+      const ramp = compact ? smooth(0, 0.09, y / h) : smooth(0, 0.18, y / h);
+      return (center + (1 - center) * outer) * (1 - 0.88 * zone) * ramp * (1 - smooth(0.68, 0.96, y / h));
+    }
+    function drift(x, y) {
+      const dx = x - px,
+        dy = y - py;
+      const near = strength * max(0, 1 - (dx * dx + dy * dy) / 24025) ** 2;
+      return [
+        x + sin(y / 170 + t * 0.43) * unit * 1.12 + near * dx * 0.07,
+        y + unit * 1.6 * sin(x / 170 + flutter + y / 130) + near * dy * 0.07,
+        near,
+      ];
+    }
+    for (const knot of knots) {
+      const age = quiet ? (knot.time < 3 ? 3 : 8) : (t + 18.12 - knot.time) % 15.2;
+      const near = strength * max(0, 1 - ((knot.x - px) ** 2 + (knot.y - py) ** 2) / 21025);
+      if (age > 5.4 && !near) continue;
+      const pulse = smooth(0, 1, age) * (1 - smooth(3.55, 5.4, age));
+      const lock = max(near, smooth(2.05, 2.82, age) * pulse);
+      if (lock > 0.01) finished.push({ knot, lock });
+      for (const part of knot.parts) {
+        const { slope, c, delay, back } = part;
+        const elapsed = age - delay;
+        const sweep = smooth(0, 0.97, elapsed);
+        const tighten = smooth(0.89, 2.02, elapsed);
+        const length = unit * 46 * (1 - tighten);
+        const start = part.a - length,
+          end = part.b + length;
+        const a = back ? end - (end - start) * sweep : start;
+        const b = back ? end : start + (end - start) * sweep;
+        active.push({
+          slope,
+          c,
+          a: near > pulse ? part.a : a,
+          b: near > pulse ? part.b : b,
+          opacity: max(pulse * smooth(0, 0.45, elapsed), near) * (1 - lock),
+          ink: knot.ink,
+        });
+      }
+    }
+    for (const line of strokes) {
+      const { x1, y1, x2, y2, slope, ink, phase } = line;
+      const mx = (x1 + x2) / 2,
+        my = (y1 + y2) / 2 + shift;
+      const depth = exposure(mx, my);
+      if (depth < 0.009) continue;
+      const [x, y, near] = drift(mx, my);
+      const stream = 0.5 + 0.5 * sin(phase + t * 0.72 + (slope * mx) / 114 + my / 175);
+      const xShift = x - mx,
+        yShift = y - my + shift;
+      const weight = depth * (0.155 + 0.13 * stream + 0.14 * near);
+      const intercept = y1 - slope * x1;
+      function strand(lo, hi, tone, alpha, width) {
+        if (hi <= lo) return;
+        ctx.globalAlpha = min(0.87, alpha);
+        ctx.strokeStyle = palette[tone];
+        ctx.lineWidth = width;
+        for (const lane of [-1, 0, 1]) {
+          const off = (lane * unit * 0.95) / Math.SQRT2;
+          const x = off + xShift,
+            y = -slope * off + yShift;
+          ctx.beginPath();
+          ctx.moveTo(lo + x, y1 + (lo - x1) * slope + y);
+          ctx.lineTo(hi + x, y2 + (hi - x2) * slope + y);
+          ctx.stroke();
+        }
+      }
+      strand(x1, x2, ink, weight, max(0.55, unit * 0.205));
+      for (const part of active) {
+        if (part.slope !== slope || Math.abs(intercept - part.c) > 1 || part.b < x1 || part.a > x2) continue;
+        strand(max(x1, part.a), min(x2, part.b), part.ink, depth * part.opacity * 0.56, unit * 0.66);
+      }
+    }
+    // Once the threads meet, the eight segments resolve into the app's two loops.
+    for (const { knot, lock } of finished) {
+      const [cx, cy] = drift(knot.x, knot.y + shift);
+      const clear = compact && cy < 75 ? 0.74 : exposure(cx, cy);
+      if (clear < 0.1 || (compact && cy >= 75)) continue;
+      for (const part of knot.parts) {
+        const a = part.a + 1.3 * unit,
+          b = part.b - 1.3 * unit;
+        ctx.globalAlpha = clear * lock * (part.slope === 1 ? 0.37 : 0.57);
+        ctx.strokeStyle = palette[knot.ink];
+        ctx.lineWidth = unit * 4.4;
+        ctx.beginPath();
+        ctx.moveTo(cx + (a - knot.x), cy + (a * part.slope + part.c - knot.y));
+        ctx.lineTo(cx + (b - knot.x), cy + (b * part.slope + part.c - knot.y));
+        ctx.stroke();
+      }
+    }
+  }
+  function tick(now) {
+    frame = 0;
+    if (!visible || document.hidden || !motionEnabled()) return;
+    if (!previous || now - previous >= 32) {
+      const dt = previous ? min(0.075, (now - previous) / 1000) : 0;
+      previous = now;
+      const ease = 1 - Math.exp(-dt * 6);
+      clock += dt + impulse * ease;
+      impulse *= 1 - ease;
+      strength += ((inside ? 1 : 0) - strength) * ease;
+      offset = min(h, max(0, window.scrollY));
+      paintField();
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = previous = 0;
+    if (!motionEnabled()) {
+      impulse = 0;
+      if (reduced.matches) {
+        strength = offset = 0;
+        paintField();
+      }
+      return;
+    }
+    if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  intro.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || !motionEnabled()) return;
+    const b = field.getBoundingClientRect();
+    px = e.clientX - b.left;
+    py = e.clientY - b.top;
+    inside = true;
+  });
+  intro.addEventListener('pointerleave', () => {
+    inside = false;
+  });
+  toggleTheme.addEventListener('click', colors);
+  motion.addEventListener('click', sync);
+  reduced.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) {
+    const view = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    view.observe(field);
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(field);
+  window.addEventListener('resize', fit);
+  colors();
+  fit();
+  sync();
+  return () => {
+    if (motionEnabled()) impulse = 1.5;
+  };
+}
+const shiftField = createField();
+if ('IntersectionObserver' in window) {
+  // Elements stay visible by default, including when opening a deep link or using the keyboard.
+  const reveal = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const n = entry.target;
+        reveal.unobserve(n);
+        if (!motionEnabled() || entry.boundingClientRect.top < 0 || n.matches(':focus-within')) continue;
+        if (n.matches('.brand')) {
+          n.classList.add('woven');
+          continue;
+        }
+        n.classList.add('arrive');
+        const finish = () => n.classList.remove('arrive');
+        n.addEventListener('animationend', finish, { once: true });
+        n.addEventListener('animationcancel', finish, { once: true });
+        n.addEventListener('focusin', finish, { once: true });
+      }
+    },
+    { rootMargin: '0px 0px -3% 0px' },
+  );
+  $$(
+    '.block > h2, .block > .lead, .tour-grid > *, .features article, .limits, .setup > *, #faq details, footer .brand',
+  ).forEach((n) => {
+    if (n.matches('article, .setup > *, .tour-grid > *, #faq details')) {
+      const index = Array.from(n.parentNode.children).indexOf(n);
+      n.style.setProperty('--stagger', (index % 3) * 0.075 + 's');
+    }
+    reveal.observe(n);
+  });
+}
 
+const agents = { You: 'violet', Claude: 'orange', Codex: 'teal', Gemini: 'gold' };
+const examples = {
+  launch: {
+    what: 'The launch email is ready for your review.',
+    inputs: [
+      ['Brief', 'Introduce shared folders to existing customers. Keep the announcement under 60 words.'],
+      ['Feedback', 'Customers want to share a folder once instead of inviting people to every file.'],
+    ],
+    steps: [
+      [
+        'Key themes',
+        'Codex',
+        'Group requests by the problem customers want to solve.',
+        'Customers want simpler sharing. Lead with the time saved when a project grows.',
+      ],
+      [
+        'Email draft',
+        'Claude',
+        'Draft an announcement using the brief and the customer themes.',
+        'Share a folder once. Your team can open the files inside, including the ones you add later. Choose a folder and select Share to get started.',
+      ],
+      [
+        'Fact check',
+        'Gemini',
+        'Compare the draft with the original brief and feedback.',
+        'The promise about future files is missing from the brief. Remove that sentence before sending.',
+      ],
+    ],
+    decision: 'Use the shorter version that sticks to the confirmed feature?',
+    finish: [
+      'Launch email',
+      'Claude',
+      'Prepare the approved copy as a local file.',
+      'Share a folder once. Give your team access to the files inside without inviting everyone to each one. Choose a folder and select Share to get started.',
+    ],
+  },
+  meeting: {
+    what: 'The team recap needs your approval.',
+    inputs: [
+      ['Agenda', 'Resolve the release date and assign testing.'],
+      [
+        'Notes',
+        'Sam will test the import tool by Thursday. Priya will share the results on Friday. No release date yet.',
+      ],
+    ],
+    steps: [
+      [
+        'Decisions',
+        'Claude',
+        'Separate agreed actions from open questions.',
+        'Import testing goes ahead this week. The release date is still open.',
+      ],
+      [
+        'Action items',
+        'Codex',
+        'Turn the decisions and notes into a list of owners and dates.',
+        'Sam · Test imports by Thursday. Priya · Share test results on Friday.',
+      ],
+      [
+        'Check dates',
+        'Gemini',
+        'Compare names, deadlines, and open items against the meeting notes.',
+        'Friday is the date for sharing results. Keep the release date open.',
+      ],
+    ],
+    decision: 'Keep the release date open in the recap?',
+    finish: [
+      'Team recap',
+      'Claude',
+      'Prepare a summary for the next meeting.',
+      'Sam will test imports by Thursday. Priya will share the results on Friday. We’ll decide the release date after reviewing the tests.',
+    ],
+  },
+  data: {
+    what: 'Review the sales comparison before the report is finalized.',
+    inputs: [
+      ['Question', 'How did paid orders change from May to June?'],
+      [
+        'Orders',
+        'May had 120 orders with 20 canceled. June had 132 orders with 12 canceled. All others were paid.',
+      ],
+    ],
+    steps: [
+      [
+        'Clean rows',
+        'Codex',
+        'Exclude cancellations before comparing the two months.',
+        'Paid orders totaled 100 in May and 120 in June.',
+      ],
+      [
+        'Compare',
+        'Claude',
+        'Calculate the change relative to May.',
+        'The difference was 20 paid orders. Dividing 20 by 100 gives a 20% increase.',
+      ],
+      [
+        'Verify totals',
+        'Gemini',
+        'Recalculate from the raw counts and check the denominator.',
+        'Confirmed. The growth rate for all orders was 10%. Paid orders grew by 20%.',
+      ],
+    ],
+    decision: 'Use paid orders as the primary metric?',
+    finish: [
+      'Sales report',
+      'Codex',
+      'Write a short report with the calculation.',
+      'Paid orders rose 20% from May to June, from 100 to 120. The calculation excludes cancellations in both months.',
+    ],
+  },
+  research: {
+    what: 'Choose whether the findings are ready for a draft.',
+    inputs: [
+      ['Question', 'Which algorithm works best on nearly sorted lists?'],
+      ['Timings', 'The benchmark covers a single list length at several levels of disorder.'],
+    ],
+    steps: [
+      [
+        'Study plan',
+        'Claude',
+        'Define a comparison that uses the available data.',
+        'Compare median times at each level of disorder. Report the tested length.',
+      ],
+      [
+        'Analysis',
+        'Codex',
+        'Group timings by algorithm and compare the medians.',
+        'Insertion sort is fastest at the lowest level of disorder. Its lead disappears as disorder increases.',
+      ],
+      [
+        'Check scope',
+        'Gemini',
+        'Identify claims that the benchmark cannot support.',
+        'One list length does not establish a general crossover point. Limit the claim to this benchmark.',
+      ],
+    ],
+    decision: 'Draft the finding with the single-length limitation?',
+    finish: [
+      'Paper draft',
+      'Claude',
+      'Prepare the results paragraph with its scope clearly stated.',
+      'For the list length tested, insertion sort had the lowest median time when the list was nearly sorted. Further tests are needed to compare other lengths.',
+    ],
+  },
+};
+let current = 'launch',
+  plan = examples.launch,
+  approved = false,
+  steps = [],
+  selected = 0;
+const board = $('#weave'),
+  paths = $('.strands'),
+  nodes = $('.steps');
+const panel = $('#inspect'),
+  editor = $('#editor');
+// Each example has its own data dependencies. Custom steps use the prior result.
+const routes = {
+  launch: [
+    [0, 1],
+    [0, 2],
+    [0, 1, 3],
+  ],
+  meeting: [
+    [0, 1],
+    [1, 2],
+    [1, 3],
+  ],
+  data: [[0, 1], [2], [0, 1, 3]],
+  research: [[0], [1, 2], [0, 2, 3]],
+};
+function buildSteps() {
+  const rows = [];
+  function append([name, agent, task, sample], needs, kind) {
+    rows.push({ id: String(rows.length), name, agent, task, sample, needs: needs.map(String), kind });
+  }
+  plan.inputs.forEach(([name, content]) =>
+    append([name, 'You', 'An input you provide at the start.', content], [], 'input'),
+  );
+  plan.steps.forEach((row, i) => {
+    const needs =
+      routes[current]?.[i] ?? (i === 0 ? [0, 1] : i === plan.steps.length - 1 ? [0, 1, i + 1] : [0, i + 1]);
+    append(row, needs, 'task');
+  });
+  const last = rows.length - 1;
+  append(
+    ['Approval', 'You', plan.decision, plan.steps.at(-1)[3]],
+    last > 2 ? [last - 1, last] : [last],
+    'approval',
+  );
+  append(plan.finish, last > 2 ? [last - 1, last + 1] : [last, last + 1], 'output');
+  return rows;
+}
+function paint() {
+  steps = buildSteps();
+  const graph = weave(steps);
+  const vertical = mobile.matches;
+  const side = vertical ? graph.height : graph.width,
+    length = vertical ? graph.width : graph.height;
+  paths.setAttribute('viewBox', '0 0 ' + side + ' ' + length);
+  const group = svgElement('g', vertical ? { transform: 'matrix(0 1 1 0 0 0)' } : {});
+  const gate = steps.length - 2;
+  board.style.setProperty('--span', graph.height + 'px');
+  board.style.setProperty('--count', steps.length - 1);
+  for (const item of graph.strands) {
+    const from = steps[item.from],
+      to = steps[item.to];
+    const waiting = to.kind === 'output' && !approved;
+    const strand = svgElement('g', { class: 'strand' + (waiting ? ' waiting' : '') });
+    strand.style.setProperty('--color', 'var(--' + agents[from.agent] + ')');
+    strand.dataset.from = from.id;
+    strand.dataset.to = to.id;
+    strand.append(svgElement('path', { class: 'under', d: item.casing }));
+    for (const d of item.threads) strand.append(svgElement('path', { class: 'thread', d }));
+    if (!waiting) {
+      const bead = svgElement('path', { d: item.casing, class: 'bead', pathLength: 100 });
+      bead.style.animationDelay = String(-0.37 * Number(from.id)) + 's';
+      strand.append(bead);
+    }
+    group.append(strand);
+  }
+  paths.replaceChildren(group);
+  nodes.replaceChildren();
+  for (const item of graph.nodes) {
+    const step = steps[item.id],
+      waiting = step.kind === 'output' && !approved,
+      asking = step.kind === 'approval' && !approved;
+    const button = el(
+      'button',
+      null,
+      'node ' + step.kind + (waiting ? ' waiting' : '') + (asking ? ' asking' : ''),
+    );
+    const ink = 'var(--' + agents[step.agent] + ')';
+    button.style.setProperty('--color', ink);
+    button.style.setProperty('--delay', item.delay * 0.7 + 's');
+    button.style.left = (vertical ? item.top : item.left) + '%';
+    button.style.top = (vertical ? item.left : item.top) + '%';
+    button.style.setProperty('--size', 20 + Math.max(0, step.needs.length - 1) * (vertical ? 14 : 17) + 'px');
+    const label = el('b', step.name);
+    const info = el('span');
+    if (asking || waiting) info.append(el('strong', asking ? 'Needs you' : 'Not started'));
+    info.append(el('small', step.agent));
+    button.append(el('i'), label, info);
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.title = step.name + ' · ' + step.agent;
+    button.addEventListener('click', () => openStep(Number(item.id)));
+    nodes.append(button);
+    const highlight = (on) => {
+      for (const line of group.children) {
+        const adjacent = line.dataset.from === step.id || line.dataset.to === step.id;
+        line.classList.toggle('dim', on && !adjacent);
+        line.classList.toggle('linked', on && adjacent);
+      }
+    };
+    button.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') highlight(true);
+    });
+    button.addEventListener('pointerleave', () => highlight(false));
+    button.addEventListener('focus', () => highlight(true));
+    button.addEventListener('blur', () => highlight(false));
+  }
+  $$('[data-example]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.example === current)));
+  $('#progress').textContent = approved
+    ? 'Approved. ' + steps.at(-1).name + ' is ready in this demo.'
+    : plan.what;
+  $('#review').textContent = approved ? 'View result' : 'Review';
+  $('#review').onclick = () => openStep(approved ? gate + 1 : gate);
+}
+function startExample(name) {
+  if (!examples[name]) return;
+  if (current !== name) shiftField();
+  current = name;
+  plan = examples[name];
+  approved = false;
+  paint();
+}
+$$('[data-example]').forEach((b) => b.addEventListener('click', () => startExample(b.dataset.example)));
+mobile.addEventListener('change', paint);
+for (const d of [panel, editor]) {
+  d.querySelector('.dismiss').onclick = () => d.close();
+  d.addEventListener('click', (e) => {
+    if (e.target === d) {
+      const r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+    }
+  });
+}
+function openStep(i) {
+  selected = i;
+  const s = steps[i],
+    gate = s.kind === 'approval',
+    output = s.kind === 'output';
+  panel.style.setProperty('--color', 'var(--' + agents[s.agent] + ')');
+  $('#owner').textContent =
+    'Demo  /  ' +
+    s.agent +
+    '  /  ' +
+    (gate
+      ? approved
+        ? 'Approved'
+        : 'Needs you'
+      : output && !approved
+        ? 'Not started'
+        : s.kind === 'input'
+          ? 'Input'
+          : 'Complete');
+  $('#step-title').textContent = s.name;
+  $('#dependencies').replaceChildren();
+  if (s.needs.length) {
+    $('#dependencies').append(el('small', 'Uses'));
+    for (const id of s.needs) {
+      const b = el('button', steps[id].name);
+      b.onclick = () => openStep(Number(id));
+      $('#dependencies').append(b);
+    }
+  }
+  $('#summary').textContent = output && !approved ? 'This step waits for your approval.' : s.task;
+  const sample = $('#sample');
+  sample.replaceChildren();
+  if (gate && current !== 'custom') {
+    sample.append(
+      el('small', steps.at(-3).name),
+      el('p', s.sample),
+      el('small', 'Proposed ' + steps.at(-1).name.toLowerCase()),
+      el('p', plan.finish[3]),
+    );
+  } else if (s.sample && (!output || approved)) sample.append(el('p', s.sample));
+  const advance = $('#continue');
+  advance.textContent = gate
+    ? approved
+      ? 'View result'
+      : 'Approve'
+    : output
+      ? approved
+        ? 'Replay demo'
+        : 'Review first'
+      : 'Next step';
+  advance.onclick = () => {
+    if (output && approved) {
+      panel.close();
+      approved = false;
+      paint();
+      $('#review').focus({ preventScroll: true });
+      return;
+    }
+    if (gate && !approved) {
+      approved = true;
+      paint();
+    }
+    openStep(output ? steps.length - 2 : i + 1);
+  };
+  if (!panel.open) panel.showModal();
+  panel.scrollTop = 0;
+  panel.querySelector('.dismiss').focus({ preventScroll: true });
+}
+function nameInput(value, label) {
+  const box = el('input');
+  box.value = value;
+  box.maxLength = 18;
+  box.required = true;
+  box.pattern = '.*\\S.*';
+  box.autocomplete = 'off';
+  box.setAttribute('aria-label', label);
+  return box;
+}
+function row([name, agent], removable) {
+  const div = el('div', null, 'edit-row'),
+    select = el('select');
+  for (const a of ['Claude', 'Codex', 'Gemini']) select.append(el('option', a));
+  select.value = agent;
+  div.append(nameInput(name, 'Step name'), select);
+  if (removable) {
+    const remove = el('button', '×', 'remove');
+    remove.type = 'button';
+    remove.onclick = () => {
+      div.remove();
+      refreshEditor();
+      $('#add-step').focus();
+    };
+    div.append(remove);
+  } else {
+    div.firstChild.setAttribute('aria-label', 'Output name');
+    select.setAttribute('aria-label', 'Output agent');
+  }
+  return div;
+}
+function refreshEditor() {
+  const rows = $$('#assignments .edit-row');
+  rows.forEach((r, i) => {
+    r.querySelector('input').setAttribute('aria-label', 'Step ' + (i + 1) + ' name');
+    r.querySelector('select').setAttribute('aria-label', 'Step ' + (i + 1) + ' agent');
+    r.querySelector('button').setAttribute('aria-label', 'Remove step ' + (i + 1));
+    r.querySelector('button').disabled = rows.length === 1;
+  });
+  $('#add-step').disabled = rows.length >= 4;
+  $('#add-step').textContent = rows.length >= 4 ? 'Demo limit of four steps' : '+ Add a step';
+}
+function customize(i = 0) {
+  if (panel.open) panel.close();
+  $('#inputs').replaceChildren(...plan.inputs.map(([v], n) => nameInput(v, 'Input ' + (n + 1))));
+  $('#assignments').replaceChildren(...plan.steps.map((s) => row(s, true)));
+  $('#delivery').replaceChildren(row(plan.finish, false));
+  refreshEditor();
+  editor.showModal();
+  const target = i === steps.length - 2 ? 0 : i === steps.length - 1 ? i - 1 : i;
+  editor.querySelectorAll('input')[target].select();
+}
+$('#customize').onclick = () => customize();
+$('#edit-step').onclick = () => customize(selected);
+$('#cancel').onclick = () => editor.close();
+$('#add-step').onclick = () => {
+  const item = row(['', 'Claude'], true);
+  $('#assignments').append(item);
+  refreshEditor();
+  item.querySelector('input').focus();
+};
+$('#edit-form').onsubmit = (e) => {
+  e.preventDefault();
+  const read = (r) => [r.querySelector('input').value.trim(), r.querySelector('select').value];
+  const named = $$('#assignments .edit-row').map(read),
+    finish = read($('#delivery .edit-row'));
+  plan = {
+    inputs: $$('#inputs input').map((i) => [i.value.trim(), '']),
+    steps: named.map(([name, a]) => [
+      name,
+      a,
+      a + ' uses the connected inputs for “' + name + '”. Open an input above to follow the workflow back.',
+      '',
+    ]),
+    decision:
+      'Approve this handoff from ' + named.at(-1)[1] + ' to ' + finish[1] + ' for “' + finish[0] + '”?',
+    finish: [
+      ...finish,
+      'The workflow ends with “' +
+        finish[0] +
+        '”. This preview simulates the handoff without running a model or creating a file.',
+      '',
+    ],
+    what: 'Your custom workflow is ready for review.',
+  };
+  examples.custom = plan;
+  const saved = $('#saved');
+  saved.hidden = false;
+  current = 'custom';
+  approved = false;
+  editor.close();
+  paint();
+  board.scrollIntoView({ block: 'nearest' });
+};
+paint();
 const buttons = $$('.chapters button');
 const description = document.createElement('p');
 description.className = 'description';
 description.setAttribute('aria-live', 'polite');
 $('.chapters').append(description);
-const viewer = $('dialog');
+const viewer = $('#gallery');
 let index = 0;
 function select(i) {
   index = (i + buttons.length) % buttons.length;
