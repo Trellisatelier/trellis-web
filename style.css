@@ -1424,8 +1424,14 @@ footer {
 }
 footer .wrap {
   padding-block: 36px;
-  gap: 26px;
+  flex-wrap: wrap;
+  gap: 18px 26px;
   font-size: 14px;
+}
+footer small {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--body);
 }
 footer .brand {
   font-size: 24px;
@@ -1594,7 +1600,6 @@ body:has(dialog[open]) {
     margin-top: 36px;
   }
   footer .wrap {
-    flex-wrap: wrap;
     gap: 16px;
   }
   footer .brand {
