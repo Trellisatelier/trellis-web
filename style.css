@@ -557,10 +557,133 @@ h1 em {
   width: 17px;
   height: 17px;
 }
+.demo-header, .legend {
+  width: min(88%, 1200px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin: 24px auto 0;
+  font-size: 13px;
+  color: var(--body);
+}
+.demo-header {
+  position: relative;
+  justify-content: center;
+  text-align: center;
+}
+.approval-mode {
+  display: inline-block;
+  background: var(--tint);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 1px 8px;
+  margin: 5px 0 0 6px;
+}
+@media (min-width: 761px) {
+  .views {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .demo-header > div:first-child {
+    max-width: calc(100% - 290px);
+  }
+}
+#demo-title {
+  font: 700 22px/1.25 Schibsted, Arial, sans-serif;
+  letter-spacing: -0.035em;
+  text-align: center;
+  color: var(--ink);
+}
+.views {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.views button {
+  font-weight: 600;
+  min-width: 64px;
+  padding: 7px 14px;
+}
+.views button:focus-visible {
+  outline-offset: -3px;
+}
+.views [aria-pressed='true'] {
+  background: color-mix(in srgb, var(--purple) 16%, var(--paper));
+  color: var(--ink);
+}
+.legend {
+  margin: 0 auto 22px;
+  flex-wrap: wrap;
+}
+#models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  color: var(--ink);
+}
+#models span::before, #step-list tbody th::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--color);
+  border-radius: 50%;
+  margin-right: 6px;
+}
+#step-list {
+  margin: 16px auto 24px;
+  width: min(88%, 1100px);
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#step-list :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 10px;
+}
+#step-list thead th {
+  font-weight: 550;
+  color: var(--body);
+}
+#step-list td:last-child {
+  text-align: right;
+}
+#step-list button, .pick {
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 5px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.pick {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 15px;
+}
+.pick span {
+  display: block;
+  color: var(--body);
+  font-weight: 400;
+  font-size: 14px;
+}
+.pick:hover, #step-list button:hover {
+  border-color: var(--purple);
+}
 #weave {
   position: relative;
   width: min(92%, 1340px);
-  margin: 45px auto 65px;
+  margin: 42px auto 55px;
   height: var(--span, 156px);
   font-size: clamp(14px, 1.17vw, 17px);
 }
@@ -678,19 +801,32 @@ h1 em {
   color: var(--body);
   font-size: 0.86em;
 }
-.node small {
-  font-size: inherit;
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-shadow: none;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--body);
 }
-.node strong {
-  font-weight: 500;
+.badge.input {
+  border: 1px solid var(--line);
+  color: var(--ink);
 }
-.node.asking strong {
+.badge.approved {
+  background: color-mix(in srgb, var(--teal) 14%, var(--paper));
+  color: color-mix(in srgb, var(--teal) 60%, var(--ink));
+}
+.badge.needs {
   background: #f1c251;
   color: #211a40;
-  border-radius: 6px;
-  padding: 2px 8px;
   font-weight: 700;
-  text-shadow: none;
+}
+.node.dim {
+  opacity: 0.32;
 }
 .node.asking i,
 .node.waiting i {
@@ -1001,8 +1137,8 @@ h2 {
   align-items: baseline;
   text-align: left;
   gap: 20px;
-  padding: 19px 0;
-  font-size: 20px;
+  padding: 14px 0;
+  font-size: 19px;
   font-weight: 570;
   letter-spacing: -0.035em;
   line-height: 1.35;
@@ -1579,10 +1715,47 @@ body:has(dialog[open]) {
     gap: 2px;
     padding-inline: 8px;
   }
+  .demo-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+  }
+  #demo-title {
+    font-size: 19px;
+    text-align: center;
+  }
+  #step-list {
+    width: 95%;
+    font-size: 13px;
+  }
+  #step-list :is(th, td) {
+    padding: 7px 4px;
+  }
+  #step-list :is(th, td):is(:nth-child(3), :nth-child(4)), .legend > span {
+    display: none;
+  }
+  #step-list button {
+    padding: 6px 10px;
+  }
+  #step-list td:nth-child(2) {
+    width: 38%;
+  }
+  .legend, #models {
+    justify-content: center;
+  }
+  .badge {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .node .badge {
+    white-space: normal;
+    width: max-content;
+    max-width: calc(50vw - 70px);
+  }
   #weave {
     width: 108px;
     height: calc(77px * var(--count));
-    margin: 32px auto 16px;
+    margin: 44px auto 16px;
   }
   .strands > g {
     animation-name: drop;
@@ -1631,7 +1804,13 @@ body:has(dialog[open]) {
     transform: translateX(-26%);
   }
   .node.input span {
-    display: none;
+    top: calc(100% + 6px);
+  }
+  .node.input:first-child span {
+    transform: translateX(-88%);
+  }
+  .node.input:nth-child(2) span {
+    transform: translateX(-12%);
   }
   .node:before {
     inset: -19px -38px;

@@ -11,8 +11,8 @@
     <meta name="theme-color" content="#faf6ee" />
     <link rel="icon" href="assets/trellis.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/schibsted.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=b1e4b1b0dc" />
-    <script src="site.js?v=677eaf7239" defer></script>
+    <link rel="stylesheet" href="style.css?v=cd3dbc1309" />
+    <script src="site.js?v=b30c858425" defer></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -140,17 +140,30 @@
               >Customize
             </button>
           </div>
+          <div class="demo-header">
+            <div><h2 id="demo-title">Announce shared folders</h2>
+              <span id="demo-count"></span> <span class="approval-mode">Manual approval</span></div>
+            <div class="views" role="group" aria-label="Workflow view">
+              <button aria-pressed="true" aria-controls="weave">Weave</button>
+              <button aria-pressed="false" aria-controls="step-list">List</button>
+            </div>
+          </div>
           <div id="weave" aria-label="Workflow steps" role="group">
             <svg class="strands" aria-hidden="true" preserveAspectRatio="none"></svg>
             <div class="steps"></div>
           </div>
+          <div class="legend"><div id="models" aria-label="Graph legend"></div><span>Taller bars connect more inputs</span></div>
+          <table id="step-list" aria-label="Workflow steps" hidden>
+            <thead><tr><th>Step</th><th>Status</th><th>Inputs</th><th>Models</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
           <div class="coordinator">
             <svg class="knot" viewBox="0 0 36 36" aria-hidden="true"></svg>
             <div class="note" aria-live="polite">
               <small>Interactive demo</small>
               <p id="progress">Select a step to see how it works.</p>
             </div>
-            <button class="button solid" id="review">Review</button>
+            <button class="button solid" id="review">Review draft</button>
             <button id="motion" aria-label="Pause animation" title="Pause animation" aria-pressed="false">
               <svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3" /></svg>
             </button>
@@ -164,88 +177,71 @@
       <section id="tour" class="wrap block">
         <p class="eyebrow">Product tour</p>
         <h2>See how the steps connect</h2>
-        <p class="lead">Explore the desktop app through one example project comparing sorting algorithms.</p>
+        <p class="lead">Follow a study of school start times and attendance in Trellis for Mac 0.2.4.</p>
         <div class="tour-grid">
           <div class="chapters" role="group" aria-label="Tour chapters">
             <button
               aria-pressed="true"
-              data-image="project"
-              data-alt="An eight-step project with colored threads connecting the inputs, analysis, and paper."
+              data-image="assets/project.png?v=fc15f979f0"
+              data-alt="The Weave connects two inputs and six steps. Next step is marked Needs approval."
             >
-              <small>01</small
-              ><span
-                >Map the work<span
-                  >Start with a goal and a data file. Each thread shows which inputs a step can use. Edit the
-                  plan before anything runs.</span
-                ></span
-              >
+              <small>01</small>
+              <span>Follow the Weave<span>Three steps are approved. The next one needs your decision before work can continue on the brief and slides.</span></span>
             </button>
             <button
               aria-pressed="false"
-              data-image="experiment"
-              data-alt="Claude and Codex independently calculate the same median times."
+              data-image="assets/list.png?v=1e94f6eeef"
+              data-alt="List view shows the study plan, analysis, findings, decision, brief, and slides."
             >
-              <small>02</small
-              ><span
-                >Run two checks<span
-                  >Claude and Codex each write a program to compare sorting times. Trellis runs both and lines
-                  up the numbers side by side.</span
-                ></span
-              >
+              <small>02</small>
+              <span>Scan the List<span>Switch to List to see the status, inputs, and models for each step. Open any row to inspect the work.</span></span>
             </button>
             <button
               aria-pressed="false"
-              data-image="results"
-              data-alt="Results with source, computation and review labels next to a table of measured times."
+              data-image="assets/experiment.png?v=ec75465133"
+              data-alt="Analysis shows Python code alongside matching results from two programs."
             >
-              <small>03</small
-              ><span
-                >Inspect the evidence<span
-                  >Trace a claim back to a measurement, a source, or a model review. Trellis flags claims that
-                  lack support.</span
-                ></span
-              >
+              <small>03</small>
+              <span>Compare calculations<span>Claude and Codex write separate programs. Both find a 2-point gain at schools with later starts and a 1.6-point gap between groups.</span></span>
             </button>
             <button
               aria-pressed="false"
-              data-image="choice"
-              data-alt="A choice between drafting the paper, testing longer lists, or trying a combined method."
+              data-image="assets/results.png?v=7e8b489b7e"
+              data-alt="Findings shows two computed values and a chart comparing the groups."
             >
-              <small>04</small
-              ><span
-                >Choose the next step<span
-                  >Is the evidence strong enough to write the paper? Compare the trade-offs or ask the team to
-                  measure longer lists first.</span
-                ></span
-              >
+              <small>04</small>
+              <span>Trace a finding<span>Follow the highlighted figures back to Analysis. Both groups improved, but the comparison alone cannot explain why.</span></span>
             </button>
             <button
               aria-pressed="false"
-              data-image="decisions"
-              data-alt="A record of decisions delegated to AI with reasons and a control to take over."
+              data-image="assets/choice.png?v=f5763bd2bf"
+              data-alt="Three options for the school board. Claude suggests adding schools and Codex suggests tracking other changes."
             >
-              <small>05</small
-              ><span
-                >Review delegated choices<span
-                  >If you let an agent decide, Trellis keeps a record of each choice and the reason the agent
-                  gave. Take back control at any time.</span
-                ></span
-              >
+              <small>05</small>
+              <span>Choose a next step<span>Share a brief, add more schools, or check for other changes. Compare the risks and see which option each agent recommends.</span></span>
+            </button>
+            <button
+              aria-pressed="false"
+              data-image="assets/decisions.png?v=bb843ae296"
+              data-alt="Approval mode shows three past AI decisions while manual approval is active."
+            >
+              <small>06</small>
+              <span>Review AI approvals<span>Open Change approval mode to see what the agents approved and why. Their decisions stay on record when you return to manual approval.</span></span>
             </button>
           </div>
           <figure>
             <button class="preview" aria-haspopup="dialog" aria-label="Enlarge project screenshot">
               <img
-                width="2720"
-                height="1700"
-                src="assets/project.png"
+                width="3072"
+                height="1920"
+                src="assets/project.png?v=fc15f979f0"
                 loading="lazy"
-                alt="An eight-step project with colored threads connecting the inputs, analysis, and paper."
+                alt="The Weave connects two inputs and six steps. Next step is marked Needs approval."
               /><span
                 ><svg><use href="#expand" /></svg
               ></span>
             </button>
-            <figcaption>Example project with illustrative data</figcaption>
+            <figcaption>Trellis for Mac 0.2.4 · Sample data and simulated agents</figcaption>
           </figure>
         </div>
       </section>

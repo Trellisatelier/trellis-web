@@ -559,6 +559,7 @@ if ('IntersectionObserver' in window) {
 const agents = { You: 'violet', Claude: 'orange', Codex: 'teal', Gemini: 'gold' };
 const examples = {
   launch: {
+    title: 'Announce shared folders',
     what: 'The launch email is ready for your review.',
     inputs: [
       ['Brief', 'Introduce shared folders to existing customers. Keep the announcement under 60 words.'],
@@ -593,6 +594,7 @@ const examples = {
     ],
   },
   meeting: {
+    title: 'Release planning meeting',
     what: 'The team recap needs your approval.',
     inputs: [
       ['Agenda', 'Resolve the release date and assign testing.'],
@@ -630,6 +632,7 @@ const examples = {
     ],
   },
   data: {
+    title: 'Paid orders in May and June',
     what: 'Review the sales comparison before the report is finalized.',
     inputs: [
       ['Question', 'How did paid orders change from May to June?'],
@@ -667,43 +670,38 @@ const examples = {
     ],
   },
   research: {
-    what: 'Choose whether the findings are ready for a draft.',
+    title: 'School start times and attendance',
+    what: 'Next step is a choice, and it is yours. The options are ready.',
     inputs: [
-      ['Question', 'Which algorithm works best on nearly sorted lists?'],
-      ['Timings', 'The benchmark covers a single list length at several levels of disorder.'],
+      ['Question', 'How did attendance change at schools that moved to a later start?'],
+      ['attendance', 'In attendance.csv, three schools moved to a later start and three kept their schedule. Each row has attendance before and after the change.'],
     ],
     steps: [
-      [
-        'Study plan',
-        'Claude',
-        'Define a comparison that uses the available data.',
-        'Compare median times at each level of disorder. Report the tested length.',
-      ],
-      [
-        'Analysis',
-        'Codex',
-        'Group timings by algorithm and compare the medians.',
-        'Insertion sort is fastest at the lowest level of disorder. Its lead disappears as disorder increases.',
-      ],
-      [
-        'Check scope',
-        'Gemini',
-        'Identify claims that the benchmark cannot support.',
-        'One list length does not establish a general crossover point. Limit the claim to this benchmark.',
-      ],
+      ['Study plan', 'Codex', 'Define the comparison and its limits.',
+        'Compare the average change in each group. Give each school equal weight.'],
+      ['Analysis', 'Claude', 'Run two independent programs on the same six rows.',
+        'Both programs agree. Attendance rose by 2.0 percentage points at schools that started later and by 0.4 points at the others.'],
+      ['Findings', 'Codex', 'Explain what the data show.',
+        'The gain was 1.6 percentage points larger at schools that started later. Other changes could explain the gap.'],
     ],
-    decision: 'Draft the finding with the single-length limitation?',
-    finish: [
-      'Paper draft',
-      'Claude',
-      'Prepare the results paragraph with its scope clearly stated.',
-      'For the list length tested, insertion sort had the lowest median time when the list was nearly sorted. Further tests are needed to compare other lengths.',
+    decision: 'What should the school board do next?',
+    reviewAgent: 'Claude',
+    checkers: ['Claude', 'Codex', 'Claude', 'Codex', 'Claude', 'Codex'],
+    options: [
+      ['Share a brief', 'Report the comparison now. Readers may infer a cause.', 'Share the comparison now and explain its limits.'],
+      ['Add schools', 'Claude suggests a broader sample. New records take time to collect.', 'Repeat the comparison with more schools before drawing conclusions.'],
+      ['Track changes', 'Codex suggests checking bus routes and calendars. Some records may be missing.', 'Investigate changes in bus routes and school calendars.'],
     ],
+    finish: ['Brief', 'Codex', 'Summarize the findings and the next step.',
+      'Attendance rose in both groups. Schools with later starts gained 1.6 percentage points more.'],
+    slides: ['Slides', 'Claude', 'Present the findings to the school board.',
+      'Mean gains · Later start +2.0 points · Same start +0.4 points. The cause remains open.'],
   },
 };
 let current = 'launch',
   plan = examples.launch,
   approved = false,
+  choice = null,
   steps = [],
   selected = 0;
 const board = $('#weave'),
@@ -724,29 +722,79 @@ const routes = {
     [1, 3],
   ],
   data: [[0, 1], [2], [0, 1, 3]],
-  research: [[0], [1, 2], [0, 2, 3]],
+  research: [[0, 1], [2, 1], [0, 3], [2, 4], [4, 5], [3, 6]],
 };
 function buildSteps() {
   const rows = [];
   function append([name, agent, task, sample], needs, kind) {
-    rows.push({ id: String(rows.length), name, agent, task, sample, needs: needs.map(String), kind });
+    const stepIndex = rows.length - plan.inputs.length;
+    const inputs = routes[current]?.[stepIndex] ?? needs;
+    const checker = plan.checkers?.[stepIndex];
+    rows.push({ id: String(rows.length), name, agent, checker, task, sample, needs: inputs.map(String), kind });
   }
   plan.inputs.forEach(([name, content]) =>
     append([name, 'You', 'An input you provide at the start.', content], [], 'input'),
   );
   plan.steps.forEach((row, i) => {
     const needs =
-      routes[current]?.[i] ?? (i === 0 ? [0, 1] : i === plan.steps.length - 1 ? [0, 1, i + 1] : [0, i + 1]);
+      i === 0 ? [0, 1] : i === plan.steps.length - 1 ? [0, 1, i + 1] : [0, i + 1];
     append(row, needs, 'task');
   });
   const last = rows.length - 1;
+  const review = plan.options ? 'Next step' : 'Draft review';
   append(
-    ['Approval', 'You', plan.decision, plan.steps.at(-1)[3]],
+    [review, plan.reviewAgent ?? plan.finish[1], plan.decision, plan.steps.at(-1)[3]],
     last > 2 ? [last - 1, last] : [last],
     'approval',
   );
-  append(plan.finish, last > 2 ? [last - 1, last + 1] : [last, last + 1], 'output');
+  append(plan.finish, [Math.max(2, last - 1), last + 1], 'output');
+  if (plan.slides) append(plan.slides, [last + 2], 'output');
   return rows;
+}
+function statusOf(step) {
+  if (step.kind === 'input') return 'Input ready';
+  if (!approved && step.kind === 'output') return 'Not started';
+  if (!approved && step.kind === 'approval') return 'Needs approval';
+  return 'Approved';
+}
+function badge(step) {
+  const status = statusOf(step);
+  return el('strong', status, 'badge ' + status.split(' ')[0].toLowerCase());
+}
+const list = $('#step-list');
+const views = $$('.views button');
+for (const button of views) {
+  button.onclick = () => {
+    views.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    list.hidden = button.getAttribute('aria-controls') !== list.id;
+    board.hidden = $('.legend').hidden = !list.hidden;
+  };
+}
+function showSteps(gate) {
+  $('#demo-title').textContent = plan.title || 'My workflow';
+  const inputs = plan.inputs.length;
+  const done = (approved ? steps.length : gate) - inputs;
+  $('#demo-count').textContent = done + ' of ' + (steps.length - inputs) + ' steps done · ' +
+    inputs + ' of ' + inputs + ' inputs ready';
+  const models = new Set(steps.map(s => s.agent));
+  $('#models').replaceChildren(...Array.from(models, agent => {
+    const label = el('span', agent === 'You' ? 'Your input' : agent);
+    label.style.setProperty('--color', 'var(--' + agents[agent] + ')');
+    return label;
+  }));
+  $('#step-list tbody').replaceChildren(...steps.map((step, i) => {
+    const tr = el('tr');
+    tr.style.setProperty('--color', 'var(--' + agents[step.agent] + ')');
+    const status = el('td'), action = el('td'), open = el('button', 'Open');
+    open.setAttribute('aria-label', 'Open ' + step.name);
+    open.onclick = () => openStep(i);
+    status.append(badge(step));
+    action.append(open);
+    const needs = step.needs.map(n => steps[n].name).join(', ') || 'Provided input';
+    const assigned = step.checker ? step.agent + ' / ' + step.checker : step.agent;
+    tr.append(el('th', step.name), status, el('td', needs), el('td', assigned), action);
+    return tr;
+  }));
 }
 function paint() {
   steps = buildSteps();
@@ -756,7 +804,7 @@ function paint() {
     length = vertical ? graph.width : graph.height;
   paths.setAttribute('viewBox', '0 0 ' + side + ' ' + length);
   const group = svgElement('g', vertical ? { transform: 'matrix(0 1 1 0 0 0)' } : {});
-  const gate = steps.length - 2;
+  const gate = steps.findIndex(step => step.kind === 'approval');
   board.style.setProperty('--span', graph.height + 'px');
   board.style.setProperty('--count', steps.length - 1);
   for (const item of graph.strands) {
@@ -795,14 +843,25 @@ function paint() {
     button.style.setProperty('--size', 20 + Math.max(0, step.needs.length - 1) * (vertical ? 14 : 17) + 'px');
     const label = el('b', step.name);
     const info = el('span');
-    if (asking || waiting) info.append(el('strong', asking ? 'Needs you' : 'Not started'));
-    info.append(el('small', step.agent));
+    info.append(badge(step));
     button.append(el('i'), label, info);
     button.setAttribute('aria-haspopup', 'dialog');
     button.title = step.name + ' · ' + step.agent;
+    button.setAttribute('aria-label', 'Open ' + button.title + ' · ' + statusOf(step));
+    button.onkeydown = e => {
+      const next = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!next && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault();
+      const idx = next ? (Number(item.id) + next + steps.length) % steps.length : e.key === 'Home' ? 0 : steps.length - 1;
+      nodes.children[idx].focus();
+    };
     button.addEventListener('click', () => openStep(Number(item.id)));
     nodes.append(button);
     const highlight = (on) => {
+      for (const [i, node] of Array.from(nodes.children).entries()) {
+        const adjacent = step.needs.includes(String(i)) || steps[i].needs.includes(step.id);
+        node.classList.toggle('dim', on && node !== button && !adjacent);
+      }
       for (const line of group.children) {
         const adjacent = line.dataset.from === step.id || line.dataset.to === step.id;
         line.classList.toggle('dim', on && !adjacent);
@@ -817,11 +876,13 @@ function paint() {
     button.addEventListener('blur', () => highlight(false));
   }
   $$('[data-example]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.example === current)));
+  showSteps(gate);
   $('#progress').textContent = approved
-    ? 'Approved. ' + steps.at(-1).name + ' is ready in this demo.'
+    ? plan.slides ? 'Your choice is saved. The brief and slides are ready in this demo.'
+      : 'Approved. ' + steps.at(-1).name + ' is ready in this demo.'
     : plan.what;
-  $('#review').textContent = approved ? 'View result' : 'Review';
-  $('#review').onclick = () => openStep(approved ? gate + 1 : gate);
+  $('#review').textContent = approved ? 'View result' : plan.options ? 'See the options' : 'Review draft';
+  $('#review').onclick = () => openStep(approved ? steps.length - 1 : gate);
 }
 function startExample(name) {
   if (!examples[name]) return;
@@ -829,6 +890,7 @@ function startExample(name) {
   current = name;
   plan = examples[name];
   approved = false;
+  choice = null;
   paint();
 }
 $$('[data-example]').forEach((b) => b.addEventListener('click', () => startExample(b.dataset.example)));
@@ -848,19 +910,8 @@ function openStep(i) {
     gate = s.kind === 'approval',
     output = s.kind === 'output';
   panel.style.setProperty('--color', 'var(--' + agents[s.agent] + ')');
-  $('#owner').textContent =
-    'Demo  /  ' +
-    s.agent +
-    '  /  ' +
-    (gate
-      ? approved
-        ? 'Approved'
-        : 'Needs you'
-      : output && !approved
-        ? 'Not started'
-        : s.kind === 'input'
-          ? 'Input'
-          : 'Complete');
+  const by = s.checker ? s.agent + ' checked by ' + s.checker : s.agent;
+  $('#owner').textContent = 'Demo  /  ' + by + '  /  ' + statusOf(s);
   $('#step-title').textContent = s.name;
   $('#dependencies').replaceChildren();
   if (s.needs.length) {
@@ -874,29 +925,41 @@ function openStep(i) {
   $('#summary').textContent = output && !approved ? 'This step waits for your approval.' : s.task;
   const sample = $('#sample');
   sample.replaceChildren();
-  if (gate && current !== 'custom') {
+  const advance = $('#continue');
+  advance.hidden = !!(gate && plan.options && !approved);
+  if (gate && plan.options) {
+    sample.append(el('p', s.sample));
+    for (const [name, detail, next] of plan.options) {
+      if (approved && next !== choice) continue;
+      const pick = el('button', name, 'pick');
+      pick.append(el('span', detail));
+      pick.disabled = approved;
+      pick.onclick = () => {
+        choice = next;
+        approved = true;
+        paint();
+        openStep(i + 1);
+      };
+      sample.append(pick);
+    }
+  } else if (gate && current !== 'custom') {
     sample.append(
       el('small', steps.at(-3).name),
       el('p', s.sample),
       el('small', 'Proposed ' + steps.at(-1).name.toLowerCase()),
       el('p', plan.finish[3]),
     );
-  } else if (s.sample && (!output || approved)) sample.append(el('p', s.sample));
-  const advance = $('#continue');
-  advance.textContent = gate
-    ? approved
-      ? 'View result'
-      : 'Approve'
-    : output
-      ? approved
-        ? 'Replay demo'
-        : 'Review first'
-      : 'Next step';
+  } else if (s.sample && (!output || approved)) {
+    sample.append(el('p', s.sample));
+    if (output && choice) sample.append(el('small', 'Next step'), el('p', choice));
+  }
+  const replay = output && approved && i === steps.length - 1;
+  advance.textContent = replay ? 'Replay demo' : output && !approved ? 'Review first'
+    : gate ? (approved ? 'View result' : 'Approve') : 'Next step';
   advance.onclick = () => {
-    if (output && approved) {
+    if (replay) {
       panel.close();
-      approved = false;
-      paint();
+      startExample(current);
       $('#review').focus({ preventScroll: true });
       return;
     }
@@ -904,7 +967,7 @@ function openStep(i) {
       approved = true;
       paint();
     }
-    openStep(output ? steps.length - 2 : i + 1);
+    openStep(output && !approved ? steps.findIndex(step => step.kind === 'approval') : i + 1);
   };
   if (!panel.open) panel.showModal();
   panel.scrollTop = 0;
@@ -959,7 +1022,7 @@ function customize(i = 0) {
   $('#delivery').replaceChildren(row(plan.finish, false));
   refreshEditor();
   editor.showModal();
-  const target = i === steps.length - 2 ? 0 : i === steps.length - 1 ? i - 1 : i;
+  const target = steps[i].kind === 'approval' ? 0 : steps[i].kind === 'output' ? plan.steps.length + plan.inputs.length : i;
   editor.querySelectorAll('input')[target].select();
 }
 $('#customize').onclick = () => customize();
@@ -1000,9 +1063,10 @@ $('#edit-form').onsubmit = (e) => {
   saved.hidden = false;
   current = 'custom';
   approved = false;
+  choice = null;
   editor.close();
   paint();
-  board.scrollIntoView({ block: 'nearest' });
+  (list.hidden ? board : list).scrollIntoView({ block: 'nearest' });
 };
 paint();
 const buttons = $$('.chapters button');
@@ -1019,11 +1083,13 @@ function select(i) {
   description.textContent = active.querySelector('span span').textContent;
   for (const img of $$('.preview img,.zoom img')) {
     if (img.closest('dialog') && !viewer.open) continue;
-    const source = 'assets/' + active.dataset.image + '.png';
+    const source = active.dataset.image;
     if (img.getAttribute('src') !== source) img.src = source;
     img.alt = active.dataset.alt;
   }
-  $('.viewer strong').textContent = active.querySelector('span').firstChild.textContent.trim();
+  const title = active.querySelector('span').firstChild.textContent.trim();
+  $('.viewer strong').textContent = title;
+  $('.preview').setAttribute('aria-label', 'Enlarge screenshot · ' + title);
   $('.zoom').scrollLeft = 0;
   $('.zoom').scrollTop = 0;
 }
