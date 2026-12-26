@@ -10,7 +10,7 @@
 
 ## Updating a release
 
-1. Confirm the latest stable [GitHub release](https://github.com/Trellisatelier/trellis/releases/latest) and [Homebrew cask](https://github.com/Trellisatelier/homebrew-trellis/blob/main/Casks/trellis.rb) agree. The current page targets **0.2.4** for Apple silicon on macOS 14 or later.
+1. Confirm the latest stable [GitHub release](https://github.com/Trellisatelier/trellis/releases/latest) and [Homebrew cask](https://github.com/Trellisatelier/homebrew-trellis/blob/main/Casks/trellis.rb) agree. The current page targets **0.2.5** for Apple silicon on macOS 14 or later.
 2. Update the release badge, both versioned DMG links and the visible download label in `index.html`. Keep historical feature introductions accurate and update this checklist’s version. Confirm the installer URLs and copyable command match the release.
 3. Check the app’s [device guide](https://github.com/Trellisatelier/trellis/blob/main/docs/devices.md) before changing pairing instructions or companion availability. Refresh the six tour images with [the capture script](https://github.com/Trellisatelier/trellis/blob/main/test/tour.ts) using the packaged app. Keep the Research example, tour text, and screenshots in sync. Set the version query on each chapter image and the initial preview to the first ten characters of its SHA-256 digest. Use example data for screenshots and exclude QR codes, pairing links, account details, and addresses.
 4. Check desktop and mobile layouts, both themes, reduced motion, demo approvals, the custom editor, screenshot navigation, FAQ links, and the install command. Test the site at the domain root and under a subdirectory.
