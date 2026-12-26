@@ -1,12 +1,25 @@
 # Trellis website
 
-Open `index.html` in a modern browser. No local server, model account, or build step is required.
+[trellisatelier.com](https://trellisatelier.com/) is a static GitHub Pages site for [Trellis for Mac](https://github.com/Trellisatelier/trellis). Open `index.html` in a browser or run `python3 -m http.server 8080 --bind 127.0.0.1` and visit [localhost](http://127.0.0.1:8080/). No build or model account is required.
 
-The interactive workflow is a browser simulation. The examples use prepared text, and the custom workflow editor keeps one example in memory until the page reloads. It does not call providers or write project files.
+## What the site shows
 
-- `index.html` contains the website, setup guide, and screenshot tour.
-- `site.js` includes the examples, editor, step inspection, approval demo, screenshot controls, and a canvas animation that weaves the logo into a lattice. The layout, opening weave, and animated knot are adapted from the MIT-licensed [Trellis app](https://github.com/Trellisatelier/trellis) in `src/ui/layout.ts`, `src/ui/Opening.tsx`, and `src/ui/Logo.tsx`.
-- `style.css` uses the app's Linen and Loom palettes, a responsive workflow diagram, and scroll animations. The pause control and system reduced-motion preference cover both animated brand marks, the diagram, the background, and section entrances.
-- `assets/` contains the project logo, five illustrative app screenshots, and Schibsted Grotesk with its SIL Open Font License.
+- The interactive workflow uses prepared examples in the browser. The editor keeps one custom example in memory until reload. The demo makes no model calls, writes no project files, and cannot pair with a Mac.
+- The product tour shows a sample project. The device section shows the Mac’s real device map with example connections. Browser pairing is available to Mac users. The native iPhone and iPad companion requires a separate test build.
+- The installation section links to the signed Mac disk image and the Homebrew tap. The copy button copies only the install command. The source build instructions live in the [developer guide](https://github.com/Trellisatelier/trellis/blob/main/docs/building.md).
 
-The GitHub Pages source is the root of the main branch of Trellisatelier/trellis-web. Preserve `CNAME` for trellisatelier.com and `.nojekyll` for static hosting. Check both the root and project-path layouts if changing URLs.
+## Updating a release
+
+1. Confirm the latest stable [GitHub release](https://github.com/Trellisatelier/trellis/releases/latest) and [Homebrew cask](https://github.com/Trellisatelier/homebrew-trellis/blob/main/Casks/trellis.rb) agree. The current page targets **0.2.4** for Apple silicon on macOS 14 or later.
+2. Update the release badge, both versioned DMG links and the visible download label in `index.html`. Keep historical feature introductions accurate and update this checklist’s version. Confirm the installer URLs and copyable command match the release.
+3. Check the app’s [device guide](https://github.com/Trellisatelier/trellis/blob/main/docs/devices.md) before changing pairing instructions or companion availability. Use example data for screenshots and exclude QR codes, pairing links, account details, and addresses.
+4. Check desktop and mobile layouts, both themes, reduced motion, demo approvals, the custom editor, screenshot navigation, FAQ links, and the install command. Test the site at the domain root and under a subdirectory.
+
+GitHub Pages publishes the root of `main` in `Trellisatelier/trellis-web`. Keep `CNAME`, `.nojekyll`, and relative asset URLs intact. Verify the public page after deployment.
+
+## Source and credits
+
+- `index.html` contains the tour, features, devices, install guide, and FAQ.
+- `site.js` handles the workflow examples and editor, approval demo, screenshot controls, and canvas animation. The layout, opening weave, and animated knot adapt the MIT-licensed Trellis app’s `src/ui/layout.ts`, `src/ui/Opening.tsx`, and `src/ui/Logo.tsx`.
+- `style.css` uses the app’s Linen and Loom palettes. The pause control and system reduced-motion preference cover the animated marks, diagram, background, and section entrances.
+- `assets/` contains the project logo, five tour screenshots, a device map, and Schibsted Grotesk with its SIL Open Font License.

@@ -1049,7 +1049,7 @@ viewer.addEventListener('keydown', (e) => {
 });
 let reset;
 $('#copy').addEventListener('click', async () => {
-  const code = $('code'),
+  const code = $('#install-command'),
     label = $('#copy span');
   clearTimeout(reset);
   try {

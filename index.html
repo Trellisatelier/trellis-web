@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Trellis — An atelier of AI agents</title>
+    <title>Trellis for Mac — An atelier of AI agents</title>
     <meta
       name="description"
-      content="Build custom workflows around the strengths of Claude, Codex, Gemini, and other AI agents. Keep a human in the loop for key decisions."
+      content="Build workflows with Claude, Codex, Gemini, and other AI models on your Mac. Check evidence, revise slides, and review work from a paired phone or tablet."
     />
     <meta name="theme-color" content="#faf6ee" />
     <link rel="icon" href="assets/trellis.svg" type="image/svg+xml" />
@@ -16,6 +16,7 @@
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
       <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
       <symbol id="ext" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" /></symbol>
       <symbol id="git" viewBox="0 0 24 24">
@@ -51,7 +52,7 @@
         >
         <nav aria-label="Main" id="navigation">
           <a href="#workflows">Workflows</a><a href="#tour">Product tour</a><a href="#features">Features</a
-          ><a href="#faq">FAQ</a>
+          ><a href="#devices">Devices</a><a href="#faq">FAQ</a>
         </nav>
         <div class="tools">
           <button id="theme" title="Switch to Loom" aria-label="Switch to Loom dark theme">
@@ -78,8 +79,8 @@
         <div class="intro">
           <canvas class="field" aria-hidden="true"></canvas>
           <div class="intro-copy">
-            <a class="release" href="https://github.com/Trellisatelier/trellis/blob/main/package.json"
-              ><i></i>Open source <b>·</b> v0.1.0 <svg><use href="#ext" /></svg
+            <a class="release" href="https://github.com/Trellisatelier/trellis/releases/tag/v0.2.4"
+              ><i></i>Open source <b>·</b> v0.2.4 <svg><use href="#ext" /></svg
             ></a>
             <h1 id="title">
               An
@@ -104,9 +105,8 @@
               >
             </p>
             <div class="actions">
-              <a class="button solid" href="#start"
-                >Get started <svg><use href="#right" /></svg
-              ></a>
+              <a class="button solid" href="https://github.com/Trellisatelier/trellis/releases/download/v0.2.4/Trellis-0.2.4-arm64.dmg"
+                ><svg><use href="#download" /></svg>Download for Mac</a>
               <a class="button outline" href="#tour"
                 ><svg viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="9.5" />
@@ -114,6 +114,7 @@
                 >Take a tour</a
               >
             </div>
+            <div class="compatibility">Apple silicon · macOS 14+ <a href="#start">Homebrew &amp; setup</a></div>
           </div>
         </div>
         <section id="workflows" aria-label="Interactive workflow examples">
@@ -257,8 +258,8 @@
               <svg><use href="#book" /></svg>
               <h3>Start with your goal</h3>
               <p>
-                Describe what you want to make and add your files. The coordinator proposes a plan you can
-                edit, one step at a time.
+                Describe your goal or dictate it on your Mac. Edit the coordinator’s plan in the Weave
+                or List, or start from a research paper or grant proposal template.
               </p>
             </article>
             <article>
@@ -270,24 +271,24 @@
               </svg>
               <h3>Choose your team</h3>
               <p>
-                Give each step its own agent, inputs, and limits. Ask another model to check the work before
-                it moves on.
+                Give each step its own agent, inputs, and limits. Ask models from different companies
+                to brainstorm independently or check one another’s work.
               </p>
             </article>
             <article>
               <svg><use href="#chart" /></svg>
               <h3>Trace each result</h3>
               <p>
-                Follow the threads to see which files and results a step used. Change an input and Trellis
-                flags the work that needs another pass.
+                Follow a claim back to a source, calculation, or model review. Change an input and Trellis
+                flags the steps that need another pass.
               </p>
             </article>
             <article>
               <svg><use href="#paper" /></svg>
               <h3>Bring your own skills</h3>
               <p>
-                Give agents your writing guidelines or review checklist. Add skills from a local folder or
-                GitHub and choose where to use them.
+                Start with bundled writing and figure skills. Add your own guidelines or review checklist
+                from a local folder or GitHub and choose where to use them.
               </p>
             </article>
             <article>
@@ -296,7 +297,8 @@
               </svg>
               <h3>Keep your files</h3>
               <p>
-                Open your files in the tools you already use. Bring a result from one project into another.
+                Work with ordinary files on your Mac. Reuse results across projects, revisit earlier
+                versions, and search All projects or Settings with ⌘K.
               </p>
             </article>
             <article>
@@ -307,8 +309,34 @@
               </svg>
               <h3>Keep a human in the loop</h3>
               <p>
-                Review the evidence, request changes, or approve the next step. With Trellis open on your Mac,
-                you can also review decisions from your phone or tablet.
+                Request changes or approve a draft from your Mac or a paired device. If you delegate
+                decisions, read the reasons and take over at any time.
+              </p>
+            </article>
+            <article>
+              <svg><use href="#flask" /></svg>
+              <h3>Compare two calculations</h3>
+              <p>
+                Have two agents write independent programs and compare their results. Run analyses
+                locally or send approved code to your own machine over SSH, with optional Slurm scheduling.
+              </p>
+            </article>
+            <article>
+              <svg viewBox="0 0 24 24">
+                <path d="M4 4h16v16H4zM8 9h8M8 13h4M15 18l5-5 2 2-5 5-3 1z" />
+              </svg>
+              <h3>Revise one passage or slide</h3>
+              <p>
+                Mark a passage or a slide region and describe the change. Review the new draft while
+                the last approved version stays available.
+              </p>
+            </article>
+            <article>
+              <svg><use href="#download" /></svg>
+              <h3>Take the sources with you</h3>
+              <p>
+                Edit slides in Trellis or typeset papers and presentations with LaTeX. Export the source
+                files and figures together as a ZIP. Trellis lists anything missing.
               </p>
             </article>
           </div>
@@ -341,50 +369,113 @@
           </aside>
         </div>
       </section>
-      <section id="start" class="wrap block">
+      <section id="devices" class="wrap block" aria-labelledby="device-title">
+        <div class="device-copy">
+          <p class="eyebrow">Connected devices</p>
+          <h2 id="device-title">Review work from your phone</h2>
+          <p>
+            Your Mac runs the project. Follow progress, message the coordinator, start or stop steps,
+            and review a draft from another device.
+          </p>
+          <a class="more" href="https://github.com/Trellisatelier/trellis/blob/main/docs/devices.md"
+            >Pair a device <svg><use href="#ext" /></svg></a>
+        </div>
+        <figure>
+          <a href="assets/devices.png" aria-label="Open the full-size device map">
+            <img src="assets/devices.png" width="1754" height="702" loading="lazy"
+              alt="Trellis shows a connected iPad and a paused phone with controls to pause, rename, or remove a device." />
+          </a>
+          <figcaption>Settings → Devices on the Mac · Example connections</figcaption>
+        </figure>
+        <div class="routes">
+          <article>
+            <h3>In your browser</h3>
+            <p>
+              On the Mac, open Settings → Devices → Add a device. Choose Same network on a trusted
+              local network or From anywhere with Tailscale on both ends. Scan the code or enter the
+              address and code on your phone, tablet, or computer.
+            </p>
+          </article>
+          <article>
+            <h3>iPhone and iPad preview</h3>
+            <p>
+              Trellis 0.2.4 supports a separate test app. If you have it, choose iOS app (preview)
+              on the Mac, then scan the QR code inside Trellis or paste the one-time link. You can
+              approve eligible text drafts. Use the Mac for more complex reviews.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="start" class="wrap block" aria-labelledby="start-title">
         <p class="eyebrow">Get started</p>
-        <h2>Build Trellis on your Mac</h2>
-        <p class="lead">Build from source on a Mac with Apple silicon and macOS 14 or later.</p>
+        <h2 id="start-title">Install Trellis on your Mac</h2>
+        <p class="lead">For Apple silicon Macs running macOS 14 Sonoma or later. Choose either method.</p>
         <div class="setup">
           <div>
-            <h3>Before you build</h3>
+            <h3>Download the Mac app</h3>
             <p>
-              Install <a href="https://nodejs.org/">Node.js 24</a> and Git. Sign in to
-              <a href="https://claude.com/claude-code">Claude Code</a> and
-              <a href="https://github.com/openai/codex">Codex</a> on your Mac.
+              Open the signed, Apple-notarized disk image and drag Trellis into Applications.
+              Open Trellis from there.
             </p>
-            <p>
-              Add <a href="https://docs.astral.sh/uv/">uv</a> for data analysis,
-              <a href="https://tectonic-typesetting.github.io/">Tectonic</a> for PDFs, and
-              <a href="https://antigravity.google/docs/getting-started/?tab=cli">Antigravity CLI</a> for
-              Gemini.
-            </p>
-            <a class="more" href="https://github.com/Trellisatelier/trellis#get-started"
-              >Full setup guide <svg><use href="#ext" /></svg
-            ></a>
+            <a class="button solid" href="https://github.com/Trellisatelier/trellis/releases/download/v0.2.4/Trellis-0.2.4-arm64.dmg"
+              ><svg><use href="#download" /></svg>Download 0.2.4 (.dmg)</a>
           </div>
-          <div class="terminal">
-            <div>
-              Terminal<button id="copy">
-                <svg viewBox="0 0 24 24">
-                  <rect x="8" y="8" width="13" height="13" rx="2" />
-                  <path
-                    d="M15 5v-.5A1.5 1.5 0 0 0 13.5 3h-9A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H5"
-                  /></svg
-                ><span aria-live="polite">Copy</span>
-              </button>
+          <div>
+            <h3>Install with Homebrew</h3>
+            <p>Run this command in Terminal to install from the <a href="https://github.com/Trellisatelier/homebrew-trellis">Trellis tap</a>.</p>
+            <div class="terminal">
+              <div>
+                Terminal<button id="copy" aria-label="Copy Homebrew install command">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="8" y="8" width="13" height="13" rx="2" />
+                    <path
+                      d="M15 5v-.5A1.5 1.5 0 0 0 13.5 3h-9A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H5"
+                    /></svg
+                  ><span aria-live="polite">Copy</span>
+                </button>
+              </div>
+              <pre><code id="install-command">brew install --cask trellisatelier/trellis/trellis</code></pre>
             </div>
-            <pre><code>git clone https://github.com/Trellisatelier/trellis.git
-cd trellis
-npm install
-npm run app
-open dist/mac-arm64/Trellis.app</code></pre>
+          </div>
+        </div>
+        <div class="first-run">
+          <h3>Connect your models</h3>
+          <p>
+            Open <strong>Settings → Agents and models</strong>. Choose models from two different
+            companies so one can check the other’s work. Signed-in Claude Code and Codex are one option.
+            You can also connect a service with your own key.
+          </p>
+          <p>
+            Add <a href="https://docs.astral.sh/uv/">uv</a> for local Python analyses,
+            <a href="https://tectonic-typesetting.github.io/">Tectonic</a> for LaTeX PDFs, or
+            <a href="https://antigravity.google/docs/getting-started/?tab=cli">Antigravity CLI</a> for Gemini.
+          </p>
+          <div class="setup-links">
+            <a class="more" href="https://github.com/Trellisatelier/trellis#get-started">Setup guide <svg><use href="#ext" /></svg></a>
+            <a class="more" href="https://github.com/Trellisatelier/trellis/releases/latest">Release notes <svg><use href="#ext" /></svg></a>
+            <a class="more" href="https://github.com/Trellisatelier/trellis/blob/main/docs/building.md">Build from source <svg><use href="#ext" /></svg></a>
           </div>
         </div>
       </section>
       <section id="faq" class="wrap block">
         <p class="eyebrow">FAQ</p>
         <h2>Common questions</h2>
+        <details>
+          <summary>How do I update Trellis?</summary>
+          <p>
+            Open Settings → Updates → Check for updates. If you installed the disk image, choose
+            Update &amp; Restart when a new version is available. For Homebrew, quit Trellis and run
+            <code>brew upgrade --cask trellisatelier/trellis/trellis</code>.
+          </p>
+        </details>
+        <details>
+          <summary>Do I need the iPhone or iPad app?</summary>
+          <p>
+            No. You can <a href="#devices">pair a browser</a> today. The native companion is a separate
+            preview. Keep Trellis open and your Mac awake. Use Map or List in Settings → Devices to
+            rename, pause, or remove a device. Disconnecting a device leaves running work on the Mac.
+          </p>
+        </details>
         <details>
           <summary>How do I start my first project?</summary>
           <p>
@@ -398,7 +489,16 @@ open dist/mac-arm64/Trellis.app</code></pre>
           <p>
             Yes. Describe your own process or let the coordinator suggest one. A workflow can combine tasks
             like comparing documents, analyzing data, drafting a plan, and waiting for your decision. Trellis
-            also includes starting plans for papers and grant proposals.
+            also includes starting plans for papers and grant proposals. You can dictate your goal on
+            the Mac and choose from 13 interface languages in Settings.
+          </p>
+        </details>
+        <details>
+          <summary>What does the Research Paper plan include?</summary>
+          <p>
+            Start with a literature search, compare ideas, and approve a research plan before running
+            an experiment. Trellis can search OpenAlex, fall back to Crossref, and keep available copies
+            of papers. Follow the results into a draft, ask several models to review it, and prepare slides.
           </p>
         </details>
         <details>
@@ -415,7 +515,8 @@ open dist/mac-arm64/Trellis.app</code></pre>
           <p>
             Claude and Codex can coordinate a project, carry out steps, and review work. Gemini can complete
             and check steps through Antigravity CLI, but it can’t coordinate a project in Trellis. You can
-            also connect services such as OpenRouter or Amazon Bedrock with your own key.
+            also connect OpenRouter, Grok, Kimi Code, OpenCode Go, Amazon Bedrock, or another service
+            that supports the OpenAI chat format. Choose from the models your account offers.
           </p>
         </details>
         <details>
@@ -430,8 +531,9 @@ open dist/mac-arm64/Trellis.app</code></pre>
           <summary>What leaves my Mac?</summary>
           <p>
             Project files live on your Mac. The agents you assign to a step can receive the files you allow it
-            to use. Literature searches send queries to external services. Scans and speech are processed
-            locally. Read the
+            to use. Literature searches send queries to external services. Remote jobs send code and inputs
+            to your chosen machine. Paired devices can read projects and approve work, so keep invitation
+            links private. Scans and speech are processed locally. Read the
             <a href="https://github.com/Trellisatelier/trellis#privacy">privacy notes</a> before working with
             sensitive material.
           </p>
@@ -440,7 +542,8 @@ open dist/mac-arm64/Trellis.app</code></pre>
           <summary>Can I review the work before it continues?</summary>
           <p>
             Yes. Keep decisions with you to compare options, request changes, or approve a result. If you
-            delegate decisions to AI, you can reopen the decision history and take over.
+            delegate decisions to AI, you can reopen the decision history and take over. If a reviewer
+            lacked the inputs it needed, use Retry review to check the same draft again.
           </p>
         </details>
         <details>
@@ -459,6 +562,7 @@ open dist/mac-arm64/Trellis.app</code></pre>
       <div class="wrap">
         <a class="brand" href="#home"><img src="assets/trellis.svg" width="30" height="30" alt="" />Trellis</a
         ><a href="https://github.com/Trellisatelier/trellis">GitHub</a
+        ><a href="#start">Install</a
         ><a href="https://github.com/Trellisatelier/trellis#readme">Docs</a
         ><a href="https://github.com/Trellisatelier/trellis/issues">Issues</a
         ><a href="https://github.com/Trellisatelier/trellis#license">License</a

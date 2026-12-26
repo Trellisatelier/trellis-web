@@ -200,7 +200,7 @@ nav {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  gap: 40px;
+  gap: clamp(20px, 2.8vw, 40px);
   font-size: 15px;
   font-weight: 500;
 }
@@ -461,7 +461,24 @@ h1 em {
   margin-top: 9px;
   text-wrap: balance;
 }
+.compatibility {
+  margin-top: 15px;
+  font-size: 14px;
+  color: var(--body);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.compatibility a {
+  font-weight: 600;
+  color: var(--purple);
+}
+.compatibility a:hover, .more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .actions {
+  flex-wrap: wrap;
   justify-content: flex-start;
   gap: 13px;
   margin-top: 30px;
@@ -1117,18 +1134,73 @@ h3 {
 }
 article p,
 .setup p,
+.device-copy > p:not(.eyebrow),
+.first-run p,
 details p {
   color: var(--body);
   margin-top: 10px;
   letter-spacing: -0.01em;
 }
+#devices {
+  display: grid;
+  grid-template-columns: minmax(0, 36%) minmax(0, 58%);
+  align-items: center;
+  gap: 44px 6%;
+}
+.device-copy :is(h2, .eyebrow) {
+  text-align: left;
+}
+.device-copy h2 {
+  font-size: clamp(39px, 4.1vw, 60px);
+  margin-bottom: 20px;
+}
+#devices figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 12px 42px #32256215, 0 0 0 1px var(--line);
+}
+#devices figcaption {
+  text-align: center;
+}
+.routes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px 6%;
+  border-top: 1px solid var(--line);
+  padding-top: 32px;
+}
+#start {
+  border-top: 1px solid var(--line);
+}
 .setup {
   display: grid;
   grid-template-columns: 39% 55%;
   justify-content: space-between;
-  align-items: center;
+  align-items: start;
   margin-top: 54px;
 }
+.setup .button {
+  width: fit-content;
+  margin-top: 20px;
+}
+.first-run {
+  margin-top: 46px;
+  padding: clamp(23px, 4vw, 46px);
+  border-radius: 18px;
+  background: var(--tint);
+}
+.first-run p {
+  max-width: 86ch;
+}
+.setup-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+.first-run p a,
 .setup p a,
 details a {
   color: var(--purple);
@@ -1142,6 +1214,7 @@ details a {
   font-weight: 600;
 }
 .terminal {
+  margin-top: 18px;
   background: #211e34;
   color: #fcfbff;
   border-radius: 17px;
@@ -1169,6 +1242,7 @@ pre {
   overflow-wrap: anywhere;
 }
 code {
+  overflow-wrap: anywhere;
   font-family: Menlo, Consolas, monospace;
 }
 #faq {
@@ -1308,6 +1382,7 @@ body:has(dialog[open]) {
   .features {
     grid-template-columns: repeat(2, 1fr);
   }
+  #devices,
   .setup {
     grid-template-columns: 1fr;
     gap: 30px;
@@ -1373,6 +1448,9 @@ body:has(dialog[open]) {
   }
   .lead {
     font-size: 16px;
+  }
+  .routes {
+    grid-template-columns: 1fr;
   }
   .tour-grid,
   .setup,
@@ -1463,7 +1541,8 @@ body:has(dialog[open]) {
     width: 94%;
   }
   nav {
-    gap: 17px;
+    gap: 14px;
+    font-size: 13px;
   }
   .tools {
     gap: 8px;
@@ -1675,6 +1754,9 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 365px) {
+  .actions .button svg {
+    display: none;
+  }
   .actions .button {
     gap: 6px;
     font-size: 14px;
