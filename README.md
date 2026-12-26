@@ -15,7 +15,7 @@
 3. Check the app’s [device guide](https://github.com/Trellisatelier/trellis/blob/main/docs/devices.md) before changing pairing instructions or companion availability. Use example data for screenshots and exclude QR codes, pairing links, account details, and addresses.
 4. Check desktop and mobile layouts, both themes, reduced motion, demo approvals, the custom editor, screenshot navigation, FAQ links, and the install command. Test the site at the domain root and under a subdirectory.
 
-GitHub Pages publishes the root of `main` in `Trellisatelier/trellis-web`. Keep `CNAME`, `.nojekyll`, and relative asset URLs intact. Verify the public page after deployment.
+GitHub Pages publishes the root of `main` in `Trellisatelier/trellis-web`. When changing `style.css` or `site.js`, update its `?v=` value in `index.html` to the first ten characters of its SHA-256 digest so returning visitors get the matching file. Keep `CNAME`, `.nojekyll`, and relative asset URLs intact. Verify the public page after deployment.
 
 ## Source and credits
 
